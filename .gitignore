@@ -2,4 +2,4 @@ __pycache__/
 *.py[cod]
 .venv/
 .DS_Store
-/packages/bubblgum-sans/src/BubblgumSans-Variable.ttf
+/fonts/bubblgum-sans/src/BubblgumSans-Variable.ttf
