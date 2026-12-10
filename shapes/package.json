@@ -1,0 +1,25 @@
+{
+  "name": "@bubblgum/shapes",
+  "version": "0.1.0",
+  "type": "module",
+  "files": [
+    "svg",
+    "src",
+    "index.js",
+    "index.d.ts",
+    "README.md",
+    "documentation"
+  ],
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.js"
+    },
+    "./json": "./src/shapes.json",
+    "./svg/*": "./svg/*"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node scripts/build.mjs --check"
+  }
+}
