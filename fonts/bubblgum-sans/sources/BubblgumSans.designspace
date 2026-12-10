@@ -1,0 +1,143 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<designspace format="5.0">
+  <axes>
+    <axis tag="wght" name="Weight" minimum="200" maximum="800" default="400"/>
+    <axis tag="ROND" name="Roundness" minimum="0" maximum="100" default="0"/>
+  </axes>
+  <sources>
+    <source filename="masters/W200-R0.ufoz" name="W200-R0" familyname="Bubblgum Sans" stylename="W200-R0">
+      <location>
+        <dimension name="Weight" xvalue="200"/>
+        <dimension name="Roundness" xvalue="0"/>
+      </location>
+    </source>
+    <source filename="masters/W200-R60.ufoz" name="W200-R60" familyname="Bubblgum Sans" stylename="W200-R60">
+      <location>
+        <dimension name="Weight" xvalue="200"/>
+        <dimension name="Roundness" xvalue="60"/>
+      </location>
+    </source>
+    <source filename="masters/W200-R100.ufoz" name="W200-R100" familyname="Bubblgum Sans" stylename="W200-R100">
+      <location>
+        <dimension name="Weight" xvalue="200"/>
+        <dimension name="Roundness" xvalue="100"/>
+      </location>
+    </source>
+    <source filename="masters/W300-R0.ufoz" name="W300-R0" familyname="Bubblgum Sans" stylename="W300-R0">
+      <location>
+        <dimension name="Weight" xvalue="300"/>
+        <dimension name="Roundness" xvalue="0"/>
+      </location>
+    </source>
+    <source filename="masters/W300-R60.ufoz" name="W300-R60" familyname="Bubblgum Sans" stylename="W300-R60">
+      <location>
+        <dimension name="Weight" xvalue="300"/>
+        <dimension name="Roundness" xvalue="60"/>
+      </location>
+    </source>
+    <source filename="masters/W300-R100.ufoz" name="W300-R100" familyname="Bubblgum Sans" stylename="W300-R100">
+      <location>
+        <dimension name="Weight" xvalue="300"/>
+        <dimension name="Roundness" xvalue="100"/>
+      </location>
+    </source>
+    <source filename="masters/W400-R0.ufoz" name="W400-R0" familyname="Bubblgum Sans" stylename="W400-R0">
+      <location>
+        <dimension name="Weight" xvalue="400"/>
+        <dimension name="Roundness" xvalue="0"/>
+      </location>
+    </source>
+    <source filename="masters/W400-R60.ufoz" name="W400-R60" familyname="Bubblgum Sans" stylename="W400-R60">
+      <location>
+        <dimension name="Weight" xvalue="400"/>
+        <dimension name="Roundness" xvalue="60"/>
+      </location>
+    </source>
+    <source filename="masters/W400-R100.ufoz" name="W400-R100" familyname="Bubblgum Sans" stylename="W400-R100">
+      <location>
+        <dimension name="Weight" xvalue="400"/>
+        <dimension name="Roundness" xvalue="100"/>
+      </location>
+    </source>
+    <source filename="masters/W750-R0.ufoz" name="W750-R0" familyname="Bubblgum Sans" stylename="W750-R0">
+      <location>
+        <dimension name="Weight" xvalue="750"/>
+        <dimension name="Roundness" xvalue="0"/>
+      </location>
+    </source>
+    <source filename="masters/W750-R60.ufoz" name="W750-R60" familyname="Bubblgum Sans" stylename="W750-R60">
+      <location>
+        <dimension name="Weight" xvalue="750"/>
+        <dimension name="Roundness" xvalue="60"/>
+      </location>
+    </source>
+    <source filename="masters/W750-R100.ufoz" name="W750-R100" familyname="Bubblgum Sans" stylename="W750-R100">
+      <location>
+        <dimension name="Weight" xvalue="750"/>
+        <dimension name="Roundness" xvalue="100"/>
+      </location>
+    </source>
+    <source filename="masters/W800-R0.ufoz" name="W800-R0" familyname="Bubblgum Sans" stylename="W800-R0">
+      <location>
+        <dimension name="Weight" xvalue="800"/>
+        <dimension name="Roundness" xvalue="0"/>
+      </location>
+    </source>
+    <source filename="masters/W800-R60.ufoz" name="W800-R60" familyname="Bubblgum Sans" stylename="W800-R60">
+      <location>
+        <dimension name="Weight" xvalue="800"/>
+        <dimension name="Roundness" xvalue="60"/>
+      </location>
+    </source>
+    <source filename="masters/W800-R100.ufoz" name="W800-R100" familyname="Bubblgum Sans" stylename="W800-R100">
+      <location>
+        <dimension name="Weight" xvalue="800"/>
+        <dimension name="Roundness" xvalue="100"/>
+      </location>
+    </source>
+  </sources>
+  <instances>
+    <instance name="ExtraLight" familyname="Bubblgum Sans" stylename="ExtraLight" postscriptfontname="BubblgumSans-ExtraLight">
+      <location>
+        <dimension name="Weight" xvalue="200"/>
+        <dimension name="Roundness" xvalue="0"/>
+      </location>
+    </instance>
+    <instance name="Light" familyname="Bubblgum Sans" stylename="Light" postscriptfontname="BubblgumSans-Light">
+      <location>
+        <dimension name="Weight" xvalue="300"/>
+        <dimension name="Roundness" xvalue="0"/>
+      </location>
+    </instance>
+    <instance name="Regular" familyname="Bubblgum Sans" stylename="Regular" postscriptfontname="BubblgumSans-Regular">
+      <location>
+        <dimension name="Weight" xvalue="400"/>
+        <dimension name="Roundness" xvalue="0"/>
+      </location>
+    </instance>
+    <instance name="Medium" familyname="Bubblgum Sans" stylename="Medium" postscriptfontname="BubblgumSans-Medium">
+      <location>
+        <dimension name="Weight" xvalue="500"/>
+        <dimension name="Roundness" xvalue="0"/>
+      </location>
+    </instance>
+    <instance name="SemiBold" familyname="Bubblgum Sans" stylename="SemiBold" postscriptfontname="BubblgumSans-SemiBold">
+      <location>
+        <dimension name="Weight" xvalue="600"/>
+        <dimension name="Roundness" xvalue="0"/>
+      </location>
+    </instance>
+    <instance name="Bold" familyname="Bubblgum Sans" stylename="Bold" postscriptfontname="BubblgumSans-Bold">
+      <location>
+        <dimension name="Weight" xvalue="700"/>
+        <dimension name="Roundness" xvalue="0"/>
+      </location>
+    </instance>
+    <instance name="ExtraBold" familyname="Bubblgum Sans" stylename="ExtraBold" postscriptfontname="BubblgumSans-ExtraBold">
+      <location>
+        <dimension name="Weight" xvalue="800"/>
+        <dimension name="Roundness" xvalue="0"/>
+      </location>
+    </instance>
+  </instances>
+</designspace>

@@ -760,7 +760,7 @@ def middle_roundness(w,lo,hi):
             q.recalcBounds(g);out['hmtx'][n]=(out['hmtx'][n][0],q.xMin)
     return out
 
-def main():
+def make_designspace():
     ds=DesignSpaceDocument()
     for tag,name,mi,df,ma in [('wght','Weight',200,400,800),('ROND','Roundness',0,0,100)]:
         ax=AxisDescriptor();ax.tag=tag;ax.name=name;ax.minimum=mi;ax.default=df;ax.maximum=ma;ds.addAxis(ax)
@@ -773,6 +773,10 @@ def main():
     for w,style in gf.WEIGHTS:
         s=InstanceDescriptor();s.name=style;s.familyName='Bubblgum Sans';s.styleName=style;s.postScriptFontName='BubblgumSans-'+style
         s.location={'Weight':w,'Roundness':0};ds.addInstance(s)
+    return ds
+
+def main():
+    ds=make_designspace()
     mid_space=copy(ds);ds.sources=[s for s in ds.sources if s.location['Roundness']!=60]
     vf,_,_=build(ds)
     vm,_,_=build(mid_space,exclude=['HVAR','MVAR','STAT','GSUB','GPOS','avar','VVAR'])

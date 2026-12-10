@@ -1,1 +1,1 @@
-fonttools[woff]
+fonttools[woff]==4.69.1
