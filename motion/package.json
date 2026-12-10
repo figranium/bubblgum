@@ -1,0 +1,33 @@
+{
+  "name": "@bubblgum/motion",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.js"
+    },
+    "./core": "./src/core.js"
+  },
+  "files": [
+    "src",
+    "index.js",
+    "index.d.ts",
+    "README.md",
+    "LICENSE"
+  ],
+  "dependencies": {
+    "@bubblgum/tokens": "file:../tokens",
+    "@bubblgum/shapes": "file:../shapes",
+    "flubber": "0.4.2",
+    "jelly.js": "0.0.8"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "dev": "vite --host 127.0.0.1 --open /examples/"
+  }
+}
