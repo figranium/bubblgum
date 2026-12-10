@@ -164,6 +164,17 @@
   --bubblgum-motion-context-organic: 1.5;
   --bubblgum-motion-organic-idle-activity: 0.25;
   --bubblgum-motion-organic-idle-speed: 0.65;
+  --bubblgum-motion-mobile-finger-follow: 0.1;
+  --bubblgum-motion-mobile-contour-attraction: 0.35;
+  --bubblgum-motion-mobile-deformation-spread: 50px;
+  --bubblgum-motion-mobile-max-displacement: 16px;
+  --bubblgum-motion-mobile-drag-limit: 18px;
+  --bubblgum-motion-mobile-scroll-yield: 14px;
+  --bubblgum-motion-mobile-compression: 0.1;
+  --bubblgum-motion-mobile-expansion: 0.2;
+  --bubblgum-motion-mobile-recovery-speed: 0.07;
+  --bubblgum-motion-mobile-elastic-persistence: 0.68;
+  --bubblgum-motion-mobile-content-coupling: 0.4;
   --bubblgum-sound-volume: 0.15;
   --bubblgum-sound-press: 65ms;
   --bubblgum-sound-toggle: 90ms;
@@ -267,5 +278,12 @@
     --bubblgum-motion-hover-roundness-delta: 0;
     --bubblgum-motion-press-weight-delta: 0;
     --bubblgum-motion-press-roundness-delta: 0;
+    --bubblgum-motion-mobile-finger-follow: 0;
+    --bubblgum-motion-mobile-contour-attraction: 0;
+    --bubblgum-motion-mobile-max-displacement: 0px;
+    --bubblgum-motion-mobile-drag-limit: 0px;
+    --bubblgum-motion-mobile-compression: 0;
+    --bubblgum-motion-mobile-expansion: 0;
+    --bubblgum-motion-mobile-content-coupling: 0;
   }
 }

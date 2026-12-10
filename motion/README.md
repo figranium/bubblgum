@@ -22,3 +22,7 @@ MorphLoader uses a weighted bag: one appearance of every enabled shape per run, 
 Reduced motion disables spatial and variable-font reactions. The loader becomes stationary; the UI can communicate progress using text or opacity. Watch matchMedia changes in the consumer. Stock Tabler icons require no custom adapter.
 
 The standard hover and release parameters are approved. Chain numerical values were proposed defaults; Organic idle amplitude/speed were chosen as conservative starting values. The engine is an initial implementation, not a performance-validated UI runtime. Tests are provided for core behavior.
+
+## Touch input — restrained preset
+
+Use `new SoftBody({input:'touch'})` or `setInput('touch')` for finger interactions. On hybrid devices, choose the profile per pointer event rather than by screen width. Touch does not produce hover feedback. Call `setPointer` before `pressDown` and during movement; vertical movement over 14px with a 1.2 directional ratio cancels the interaction, and `yielded` indicates this to the renderer. Use native `touch-action: pan-y` and cancel on pointercancel; never suppress native scrolling. On successful release the pointer clears and the 20% expansion target replaces desktop's 35%. Call `cancel` for interrupted gestures. The 18px drag limit is a target displacement limit (spring overshoot may briefly exceed it). Context multipliers still apply. Connected controls should use touch-profile SoftBody instances; chain transfer settings remain unchanged. No haptics or audio are enabled by this change.

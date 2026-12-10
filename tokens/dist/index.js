@@ -873,6 +873,29 @@ export const tokens = {
   "motion.context.organic": 1.5,
   "motion.organic.idleActivity": 0.25,
   "motion.organic.idleSpeed": 0.65,
+  "motion.mobile.fingerFollow": 0.1,
+  "motion.mobile.contourAttraction": 0.35,
+  "motion.mobile.deformationSpread": {
+    "value": 50,
+    "unit": "px"
+  },
+  "motion.mobile.maxDisplacement": {
+    "value": 16,
+    "unit": "px"
+  },
+  "motion.mobile.dragLimit": {
+    "value": 18,
+    "unit": "px"
+  },
+  "motion.mobile.scrollYield": {
+    "value": 14,
+    "unit": "px"
+  },
+  "motion.mobile.compression": 0.1,
+  "motion.mobile.expansion": 0.2,
+  "motion.mobile.recoverySpeed": 0.07,
+  "motion.mobile.elasticPersistence": 0.68,
+  "motion.mobile.contentCoupling": 0.4,
   "sound.volume": 0.15,
   "sound.press": {
     "value": 65,
