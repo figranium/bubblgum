@@ -5,3 +5,17 @@ export declare function Button(props:Common&{children:ReactNode;icon?:Icon;endIc
 export declare function IconButton(props:Common&{label:string;icon:Icon}):JSX.Element;
 export declare function FloatingAction(props:Omit<Common,'variant'|'size'>&{label:string;icon:Icon;children?:ReactNode;appearance?:'circle'|'flower'}):JSX.Element;
 export declare function SegmentedControl(props:{label?:string;options:readonly {value:string;label:string;disabled?:boolean;icon?:Icon}[];value?:string;defaultValue?:string;onChange?:(value:string)=>void}):JSX.Element;
+
+type ToggleProps={label:string;checked?:boolean;defaultChecked?:boolean;onChange?:(value:boolean)=>void;disabled?:boolean};
+export declare function Switch(props:ToggleProps):JSX.Element;
+export declare function Checkbox(props:ToggleProps&{indeterminate?:boolean}):JSX.Element;
+type Option={label:string;value:string;disabled?:boolean};
+export declare function RadioGroup(props:{label:string;options:Option[];value?:string;defaultValue?:string;onChange?:(value:string)=>void}):JSX.Element;
+export declare function ChipGroup(props:{label:string;options:Option[];value?:string[];defaultValue?:string[];onChange?:(value:string[])=>void}):JSX.Element;
+type NumericProps={label:string;min?:number;max?:number;step?:number;value?:number;defaultValue?:number;onChange?:(value:number)=>void;disabled?:boolean};
+export declare function Slider(props:NumericProps):JSX.Element;
+export declare function NumberInput(props:NumericProps):JSX.Element;
+export declare function TextField(props:import('react').InputHTMLAttributes<HTMLInputElement>&{label:string;error?:string;success?:boolean}):JSX.Element;
+export declare function TextArea(props:import('react').TextareaHTMLAttributes<HTMLTextAreaElement>&{label:string;error?:string}):JSX.Element;
+export declare function SearchField(props:import('react').InputHTMLAttributes<HTMLInputElement>&{label?:string;onSearch?:(value:string)=>void}):JSX.Element;
+export declare function SelectField(props:import('react').SelectHTMLAttributes<HTMLSelectElement>&{label:string;options:Option[]}):JSX.Element;

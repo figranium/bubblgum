@@ -26,3 +26,6 @@ export function SegmentedControl({options,value,onChange,defaultValue,label='Opt
  function select(v){if(value===undefined)setLocal(v);if(v!==selected)onChange?.(v)}
  return <GroupContext.Provider value={{value:selected,select}}><div ref={ref} className="bg-chain" role="group" aria-label={label}>{options.map(o=><Button key={o.value} value={o.value} disabled={o.disabled} icon={o.icon}>{o.label}</Button>)}</div></GroupContext.Provider>;
 }
+
+export * from './selection.jsx';
+export * from './input.jsx';

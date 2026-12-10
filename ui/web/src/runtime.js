@@ -10,7 +10,7 @@ function frame(now){
   if(!c.body)continue;
   c.body.reduced=media().matches||c.el.disabled;
   c.f=c.body.step(dt);
-  const target=c.el.getAttribute('aria-pressed')==='true'?1.1:1;
+  const target=c.el.getAttribute('aria-pressed')==='true'?(c.el.closest('.bg-chips')?1.18:1.1):1;
   if(c.body.reduced){c.selection.x=target;c.selection.v=0}else spring(c.selection,target,.12,.78);
   c.active=!!c.body.pointer||c.body.down||c.body.releaseAge<1.4||Math.abs(c.selection.x-target)>.0001||Math.abs(c.f.scale-1)>.0001||Math.abs(c.f.x)+Math.abs(c.f.y)>.001||c.tail>0;
   c.tail=Math.max(0,c.tail-dt);busy||=c.active;
@@ -39,7 +39,7 @@ function draw(c){
 }
 export function connectGroup(el){groups.set(el,{count:0});wake();return()=>{groups.delete(el);for(const c of controllers.values())if(c.el.parentElement===el)c.chain=null}}
 export function connectButton(el,{flower=false}={}){
- const c={el,flower,visual:el.querySelector('.bg-visual'),path:el.querySelector('.bg-skin path'),label:el.querySelector('.bg-content'),selection:{x:el.getAttribute('aria-pressed')==='true'?1.1:1,v:0},order:0,tail:0};
+ const c={el,flower,visual:el.querySelector('.bg-visual'),path:el.querySelector('.bg-skin path'),label:el.querySelector('.bg-content'),selection:{x:el.getAttribute('aria-pressed')==='true'?(el.closest('.bg-chips')?1.18:1.1):1,v:0},order:0,tail:0};
  controllers.set(el,c);
  const resize=()=>{const w=el.offsetWidth,h=Number(el.dataset.height);if(!w||!h)return;if(c.body?.width===Math.max(w,h)&&c.body?.height===h)return;c.body=new SoftBody({width:Math.max(w,h),height:h,reduced:media().matches});c.visual.querySelector('svg').setAttribute('viewBox',[-Math.max(w,h)/2,-h/2,Math.max(w,h),h].join(' '));c.f=c.body.snapshot();draw(c);wake()};
  const observer=new ResizeObserver(resize);observer.observe(el);resize();
