@@ -20,6 +20,6 @@
   },
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "node scripts/build.mjs --check"
+    "test": "node scripts/build.mjs --check && node --test scripts/organic.test.mjs"
   }
 }

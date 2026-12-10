@@ -31,3 +31,4 @@ export const shapes = {
   }
 };
 export default shapes;
+export { organicPath, organicViewBox } from './src/organic.js';
