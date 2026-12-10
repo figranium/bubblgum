@@ -1,0 +1,33 @@
+{
+  "name": "@bubblgum/ui-web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./src/index.jsx"
+    },
+    "./css": "./src/styles.css"
+  },
+  "dependencies": {
+    "@bubblgum/motion": "file:../../motion",
+    "@bubblgum/shapes": "file:../../shapes",
+    "@bubblgum/tokens": "file:../../tokens",
+    "@tabler/icons-react": "^3.0.0"
+  },
+  "peerDependencies": {
+    "react": "^18.0.0 || ^19.0.0",
+    "react-dom": "^18.0.0 || ^19.0.0"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --open /examples/",
+    "build": "vite build examples"
+  }
+}

@@ -1,0 +1,25 @@
+@import '@bubblgum/tokens/css';
+@font-face{font-family:"Bubblgum Sans";src:url('../../../fonts/bubblgum-sans/fonts/webfonts/BubblgumSans-Variable.woff2') format('woff2');font-weight:200 800;font-style:normal;font-display:swap}
+.bg-action{box-sizing:border-box;position:relative;display:inline-flex;align-items:center;justify-content:center;isolation:isolate;flex-shrink:0;vertical-align:middle;border:0;background:transparent;color:var(--bubblgum-role-text);font-family:var(--bubblgum-typography-family-sans);font-size:16px;font-weight:400;line-height:1.2;height:48px;min-width:48px;padding:0 22px;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;outline-offset:4px;--bg-fill:var(--bubblgum-color-blush)}
+[data-theme="dark"] .bg-action{--bg-fill:var(--bubblgum-color-dark-surface)}
+.bg-action[data-variant="primary"],.bg-action[aria-pressed="true"]{--bg-fill:var(--bubblgum-color-pink);color:var(--bubblgum-color-ink)}
+.bg-action[data-variant="tertiary"]{--bg-fill:transparent;color:var(--bubblgum-role-primary)}
+.bg-action[data-variant="destructive"]{--bg-fill:var(--bubblgum-color-error);color:var(--bubblgum-color-on-error)}
+.bg-action[data-size="small"]{height:36px;padding:0 16px;font-size:13px}
+.bg-action[data-size="large"]{height:60px;padding:0 28px;font-size:18px}
+.bg-action[data-kind="icon"]{width:48px;height:48px;padding:0}
+.bg-action[data-kind="fab"]{height:64px;min-width:64px;padding:0 26px;font-size:18px}
+.bg-action[data-kind="fab"]:not(:has(.bg-measure)){width:64px;padding:0}
+.bg-action:focus-visible{outline:2px solid var(--bubblgum-role-focus);border-radius:9999px}
+.bg-action:disabled{opacity:.35;cursor:default}
+.bg-visual{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.bg-skin{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:var(--bg-fill)}
+.bg-content,.bg-measure{display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.bg-content{position:relative;z-index:1;font-variation-settings:"wght" 400,"ROND" 0}
+.bg-content>span:empty{display:none}
+.bg-measure{visibility:hidden}
+.bg-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.bg-chain{display:flex;align-items:center;gap:4px;isolation:isolate;min-height:72px;padding-inline:4px}
+.bg-chain>.bg-action{flex:1 1 0;min-width:48px;padding-inline:10px;font-size:14px}
+@media(pointer:coarse){.bg-action[data-size="small"]{min-height:48px}}
+@media(forced-colors:active){.bg-action{border:1px solid ButtonText;border-radius:9999px}.bg-action[aria-pressed="true"]{outline:2px solid Highlight}.bg-skin{fill:ButtonFace}}
