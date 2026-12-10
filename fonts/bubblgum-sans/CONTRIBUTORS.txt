@@ -1,2 +1,1 @@
 Figranium: design direction and review of Bubblgum Sans.
-AI assistance: ChatGPT helped generate and revise the Python build code and glyph outlines and run font QA.

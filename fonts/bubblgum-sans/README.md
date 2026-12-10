@@ -1,6 +1,6 @@
 # Bubblgum Sans
 
-A variable sans for Figranium, derived from [Questrial](https://github.com/googlefonts/questrial). Upstream attribution and licensing are in [OFL.txt](OFL.txt). See [contributors](CONTRIBUTORS.txt) for the AI-use disclosure.
+A variable sans for Figranium, derived from [Questrial](https://github.com/googlefonts/questrial). Upstream attribution and licensing are in [OFL.txt](OFL.txt).
 
 ![Bubblgum Sans at rounded and square settings](documentation/specimen.svg)
 
