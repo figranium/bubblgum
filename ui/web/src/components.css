@@ -42,6 +42,8 @@
   margin-bottom: 8px;
 }
 .bg-progress-track {
+  width: 100%;
+  min-width: 0;
   height: 20px;
   border-radius: 999px;
   background: var(--bubblgum-role-surface);
@@ -51,7 +53,7 @@
   height: 100%;
   border-radius: inherit;
   background: var(--bubblgum-role-primary);
-  transition: width 0.4s cubic-bezier(0.2, 1.4, 0.4, 1);
+  transition: width 240ms cubic-bezier(.2,.8,.3,1);
 }
 .bg-badge,
 .bg-status {
@@ -184,3 +186,10 @@
   border: 0;
   cursor: pointer;
 }
+
+.bg-digit-run { display: inline-flex; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.bg-digit-slot { position: relative; display: inline-grid; place-items: center; }
+.bg-digit-slot > span { display: inline-block; transform-origin: 50% 65%; }
+.bg-digit-slot > .bg-digit-exit { position: absolute; inset: 0; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .bg-progress-track > div { transition: none; } }
+[data-motion="reduce"] .bg-progress-track > div { transition: none; }
