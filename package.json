@@ -1,0 +1,14 @@
+{
+  "name": "bubblgum-workspace",
+  "private": true,
+  "workspaces": [
+    "motion",
+    "shapes",
+    "tokens",
+    "ui/web"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "test": "npm test --workspaces --if-present"
+  }
+}

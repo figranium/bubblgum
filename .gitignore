@@ -3,3 +3,6 @@ __pycache__/
 .venv/
 .DS_Store
 /fonts/bubblgum-sans/sources/BubblgumSans-Variable.ttf
+
+node_modules/
+ui/web/examples/dist/

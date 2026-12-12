@@ -1,29 +1,79 @@
-// Native text is authoritative. Optional morph uses genuine font outlines, never hand-drawn numerals.
-let enginePromise;
-const cache=new Map();
-function engine(){return enginePromise??=Promise.all([import('opentype.js'),import('flubber'),fetch(new URL('../../../fonts/bubblgum-sans/fonts/variable/BubblgumSans-Variable.ttf',import.meta.url)).then(r=>{if(!r.ok)throw Error('Font unavailable');return r.arrayBuffer()})]).then(([ot,fl,buffer])=>({font:(ot.default??ot).parse(buffer),flubber:fl.default??fl})).catch(()=>null)}
-export function prepareDigits(){return engine()}
-export function animateDigits(el,from,to){
- if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
- const bounce=el.animate?.([{transform:'scale(.85)'},{transform:'scale(1.09)',offset:.32},{transform:'scale(.98)',offset:.68},{transform:'scale(1)'}],{duration:230,easing:'ease-out'});
- let cancelled=false,frame=0,overlay;
- // Never wait for assets on the interaction path. If the engine isn't ready, bounce only.
- if(ready&&/^\d+$/.test(from)&&/^\d+$/.test(to)&&from.length===to.length&&from.length<=8){
- try{
- const ns='http://www.w3.org/2000/svg',size=40,width=el.getBoundingClientRect().width,height=el.getBoundingClientRect().height;
- if(width>0&&height>0){
- const glyph=s=>{if(!cache.has(s))cache.set(s,ready.font.getPath(s,0,0,size).toPathData(2));return cache.get(s)};
- const contours=s=>glyph(s).match(/M[^M]+/g)||[];
- const box=ready.font.getPath(to,0,0,size).getBoundingBox();
- const pairs=[];const a=contours(from),b=contours(to);
- const center=p=>{const nums=p.match(/-?\d+(?:\.\d+)?/g)||[];return [Number(nums[0])||0,Number(nums[1])||0]};
- const tiny=p=>{const [x,y]=center(p);return 'M'+x+','+y+'l0.001,0l0,0.001Z'};
- for(let i=0;i<Math.max(a.length,b.length);i++)pairs.push(ready.flubber.interpolate(a[i]||tiny(b[i]),b[i]||tiny(a[i]),{maxSegmentLength:2}));
- overlay=document.createElementNS(ns,'svg');overlay.setAttribute('viewBox',`${box.x1-4} ${box.y1-4} ${box.x2-box.x1+8} ${box.y2-box.y1+8}`);overlay.setAttribute('aria-hidden','true');overlay.style.cssText='position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none';const p=document.createElementNS(ns,'path');p.setAttribute('fill','currentColor');p.setAttribute('fill-rule','evenodd');p.style.color=getComputedStyle(el).color;overlay.append(p);el.append(overlay);el.style.color='transparent';const start=performance.now();const tick=now=>{if(cancelled)return;const t=Math.min(1,(now-start)/140);p.setAttribute('d',pairs.map(fn=>fn(t*t*(3-2*t))).join(' '));if(t<1)frame=requestAnimationFrame(tick);else{overlay.remove();el.style.color='';}};frame=requestAnimationFrame(tick);
- }
- }catch{overlay?.remove();el.style.color=''}
- }
- return()=>{cancelled=true;cancelAnimationFrame(frame);bounce?.cancel();overlay?.remove();el.style.color=''};
+import { interpolate } from "./flubber.js";
+let promise;
+export function prepareDigits() {
+  return (promise ??= Promise.all([
+    import("opentype.js"),
+    fetch(
+      new URL(
+        "../../../fonts/bubblgum-sans/fonts/variable/BubblgumSans-Variable.ttf",
+        import.meta.url,
+      ),
+    ).then((r) => {
+      if (!r.ok) throw Error("Font unavailable");
+      return r.arrayBuffer();
+    }),
+  ])
+    .then(([ot, buffer]) => outlines((ot.default ?? ot).parse(buffer)))
+    .catch(() => null));
 }
-let ready=null;
-if(typeof window!=='undefined'){const warm=()=>prepareDigits().then(x=>{ready=x});if('requestIdleCallback'in window)window.requestIdleCallback(warm);else setTimeout(warm,0)}
+// Fixed advance of 26 in a 40 unit em. The font source orders exterior first.
+// Keep upper and lower counters in separate slots across interruptions.
+export function outlines(font) {
+  return Array.from("0123456789", (digit) => {
+    const g = font.charToGlyph(digit);
+    const path = g.getPath(13 - (20 * g.advanceWidth) / font.unitsPerEm, 0, 40);
+    // The font has degenerate quadratic segments at some master-compatible
+    // corners. Their locus is a straight line. Normalize them before Flubber's
+    // non-DOM SVG length sampler encounters a zero tangent.
+    const same = (a, x, y) => a?.x === x && a?.y === y;
+    path.commands = path.commands.flatMap((c, i, all) => {
+      const prev = all[i - 1];
+      if (
+        c.type === "Q" &&
+        Math.abs(
+          (c.x - prev.x) * (c.y1 - prev.y) - (c.y - prev.y) * (c.x1 - prev.x),
+        ) < 1e-8 &&
+        (c.x1 - c.x) * (c.x1 - prev.x) + (c.y1 - c.y) * (c.y1 - prev.y) <= 0
+      )
+        c = { type: "L", x: c.x, y: c.y };
+      return c.type === "L" && same(prev, c.x, c.y) ? [] : [c];
+    });
+    const paths = path.toPathData(3).match(/M[^M]+/g);
+    if (!g.index || paths?.length !== [2, 1, 1, 1, 2, 1, 2, 1, 3, 2][digit])
+      throw Error("Unexpected figure contours");
+    return [
+      paths[0],
+      digit === "6" ? null : paths[1],
+      digit === "6" ? paths[1] : paths[2],
+    ];
+  });
+}
+const seed = (i) => "M13 " + (i === 2 ? -8 : -18) + "l.01 0 0 .01Z";
+const cache = new Map();
+export function blend(from, to, key) {
+  if (key && cache.has(key)) return cache.get(key);
+  const pairs = from.map((a, i) =>
+    a || to[i]
+      ? interpolate(a || seed(i), to[i] || seed(i), { maxSegmentLength: 1.6 })
+      : () => null,
+  );
+  const at = (t) => (t === 1 ? to : t === 0 ? from : pairs.map((fn) => fn(t)));
+  // Only cache complete endpoints. Intermediate geometry belongs to one frame.
+  if (key) {
+    if (cache.size >= 90) cache.delete(cache.keys().next().value);
+    cache.set(key, at);
+  }
+  return at;
+}
+export function places(text) {
+  const dot = text.indexOf(".");
+  let place = [...text.slice(0, dot < 0 ? undefined : dot)].filter((c) =>
+    /\d/.test(c),
+  ).length;
+  return [...text].map((char, i) => ({
+    char,
+    key: /\d/.test(char)
+      ? String(--place)
+      : char + ":" + place + ":" + (i > dot && dot >= 0),
+  }));
+}

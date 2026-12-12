@@ -1,22 +1,56 @@
-# Bubblgum Web — Actions, Selection and Input
+# Bubblgum Web
 
-Opinionated React components. No public theme, className, style, shape or physics overrides. Semantic variants, fixed sizes and selected state are supported. Icons are stock Tabler components. The local font is referenced from the monorepo; this package is private until bundling/publishing is established.
+React components for Figranium. The package stays private. From the repository root run `npm ci`, `npm test`, `npm run typecheck -w ui/web` and `npm run build`. Use `npm run dev -w ui/web` for the small development specimen. The full interactive catalog is a separate application in figranium-site/playground.
 
-## Run the specimen
+```jsx
+import { Button, ChipGroup, BottomSheet } from '@bubblgum/ui-web'
+import { IconPlus } from '@tabler/icons-react'
 
-`cd ui/web && npm install && npm run dev`
+<Button icon={IconPlus} variant="primary" onClick={() => setOpen(true)}>Add model</Button>
+<BottomSheet title="Inputs" open={open} onClose={() => setOpen(false)}>
+  <ChipGroup label="Modalities" options={options} value={filters} onChange={setFilters}/>
+  <Button onClick={() => setOpen(false)}>Apply</Button>
+</BottomSheet>
+```
 
-## Components
+Use a JSX-aware ESM bundler. The entry loads styles and both relative font assets. Preserve the monorepo paths and serve TTF and WOFF2 with the site. Apply `data-theme="dark"` to html for dark roles and optionally `data-motion="reduce"` to suppress motion in addition to the system preference. Apply `data-bubblgum-background` to the app container for sheet recession. The visual contract comes from Tokens, Shapes, Motion and Bubblgum Sans. Content, destinations, native attributes, handlers and semantic choices are the extension points. Use stock Tabler icons.
 
-- Button: primary, secondary, tertiary, destructive; 36/48/60px visual heights.
-- IconButton: circular 48px target; accessible label required.
-- FloatingAction: circular or canonical flower silhouette, 64px; extended when text is present.
-- SegmentedControl: controlled or uncontrolled single selection, 4px gap, persistent 110% selected size, 420 weight and 25 roundness.
+## Component reference
 
-The SVG capsule and circle use Motion SoftBody; chains use ElasticChain. The canonical flower uses Motion's overall scaling, translation and content response, not contour-specific deformation. Active interactions receive higher stacking priority. Touch uses the restrained profile and yields to vertical scrolling; reduced motion retains static selected geometry. Native buttons supply keyboard activation and disabled semantics. Compact touch targets are at least 48px high.
+The [declarations](index.d.ts) list the exact types. Arrays are read-only inputs. Options have a unique value and label, with optional disabled state and icon. Actions have a label, optional id, icon, disabled and onClick. Use unique ids when labels repeat. The usual state pair is value and onChange, or defaultValue for local state. Dates, time, text, select and textarea use native change events. Supply descriptive text labels even where only icons are visible.
 
-No sound or haptics. Initial implementation: browser validation, accessibility audit, chain collision/layout refinement, packaging and production build verification are outstanding. The actual expansion target may exceed available layout space; containers should allow overflow.
+| Family | Anatomy and interaction |
+| --- | --- |
+| Button, IconButton, FloatingAction | Label with optional leading icon and endIcon. Primary, secondary, tertiary and destructive buttons come in small, standard and large. IconButton requires label and icon. FloatingAction accepts a circle or flower appearance and optional extended text. Space and Enter activate. Disabled controls suppress activation. |
+| ButtonGroup, SplitButton, ToggleButton | Label a group of direct action children to connect their motion. SplitButton takes a primary onClick and secondary items. ToggleButton uses pressed or defaultPressed and emits a boolean. |
+| Checkbox, Switch, RadioGroup | Native focus and Space. Use checked or defaultChecked for booleans, indeterminate for a mixed checkbox and options for a radio set. Arrows move through radios. |
+| ChipGroup, SegmentedControl | Multiple string values or one selected value respectively. Tab between actions and use Space to select. Chips grow to 118%, segments to 110%. |
+| Slider, RangeSlider, NumberInput | Provide label, min, max and positive step. Supply an ordered pair for the two range thumbs. Arrow keys adjust the focused thumb. Select a number to edit, Enter to commit or Escape to cancel. Increment and decrement stop at the bounds. |
+| TextField, TextArea, PasswordField | Native editor, label, error and description. TextField and PasswordField also support success. Password visibility toggles independently. |
+| SearchField, SelectField, Combobox | Enter or search action emits onSearch. SelectField uses native options. Combobox filters label text, skips disabled rows, arrows to a result, Enter commits and Escape reverts. |
+| DatePicker, TimePicker, FileUpload, OTPInput | Native date and time values follow browser locale presentation. FileUpload accepts accept and multiple, returning local File objects only. OTPInput has one pasteable numeric field, length defaults to six and onComplete receives a string. |
+| Navigation, SiteHeader, MobileHeader, Dock, NavigationRail, Sidebar | Supply items, current value, label and onChange. An href creates a link. SiteHeader adapts to its container. Headers and sidebar accept brand and actions. Dock and SiteHeader offer inline or floating position. Use compact density for short labels. Escape closes mobile navigation. |
+| Tabs, Stepper, Breadcrumbs, Pagination | Tabs provide content per item and support arrows, Home and End. Stepper marks the current step. Breadcrumbs accept label and optional href. Pagination uses one-based page, pages and onChange. |
+| QuickActions, NestedActions | QuickActions requires icons for primary actions. Hover or tap the trigger, click again to suppress hover, or travel across the gap to More. More actions expand independently, vertically above three items. NestedActions also accepts open and onChange. Escape dismisses the deepest layer. |
+| DropdownMenu, ContextMenu, Popover, Tooltip | Provide action items or Popover children. ContextMenu also responds to a secondary click. Tab, arrows and Escape navigate action popups. Tooltip describes a single focusable native element or Web action on hover and focus. |
+| Dialog, AlertDialog, Drawer, BottomSheet, CommandPalette | Keep mounted and drive open and onClose. Provide title and direct child blocks to stagger. Optional actions form the footer. Native modal focus and Escape apply. AlertDialog ignores backdrop clicks. Drawer side is start or end. Drag the sheet handle to dismiss or use Close. CommandPalette filters enabled items and runs the highlighted command with Enter. |
+| Toast, Snackbar, Banner, InlineAlert | Insert a live message with optional title and info, success, warning or error kind for alerts and banners. Toast, Snackbar and Banner support an action and onDismiss. The host determines visibility and duration. |
+| Badge, Counter, StatusIndicator, AnimatedNumber | Badge wraps content. Counter animates value. StatusIndicator combines a status dot and text. AnimatedNumber accepts numbers or formatted decimal strings. Its accessible value changes immediately. |
+| Spinner, MorphingSpinner, ProgressBar, CircularProgress | Spinner is the short name for MorphingSpinner. Give an accessible label and small, standard or large size. Progress controls clamp value against max and display percentages. |
+| Skeleton, LoadingButton, EmptyState | Skeleton accepts 1–10 lines. LoadingButton disables the action and replaces its label when loading. EmptyState takes title, explanation and optional recovery action. |
+| Accordion, Disclosure, Avatar, AvatarGroup | Accordion entries use id, label and content. Disclosure toggles children and supports defaultOpen. Avatar uses name and optional image src. Pass people to stack avatars. |
+| List, Timeline, Divider, ContentSurface | Lists use label, detail, optional href and action per item. Set ordered for numbering. Timeline entries add time. Divider is a semantic rule. A surface accepts title, children and footer actions. |
+| DataTable, ComparisonTable, BenchmarkTable | Caption, columns and rows form a scrollable semantic table. Column keys select values. Supply render for formatting. Activate a sortable header to change order. ComparisonTable and BenchmarkTable emphasize best values when a column specifies better as lower or higher. Provide source for benchmarks. |
+| FilterBar, TreeView, Metric, KeyValueList | FilterBar passes query and filters to the host. TreeView needs globally unique node ids. Arrows traverse or expand, Home and End jump, Enter selects. Metric displays label, numeric value and unit. KeyValueList renders definition pairs. |
+| BarChart, LineChart, AreaChart, ScatterChart, Sparkline | Supply ordered items with label and value, optionally x. Bar, Line, Area and Scatter are aliases. Focus or hover marks to inspect values, use Enter or Space for onSelect. View data exposes the complete series. |
+| DonutChart, Histogram, Heatmap | Donut (also DonutChart) uses nonnegative values with positive total. Histogram accepts either counts or samples with optional bins. Heatmap takes row-major items and columns. All use the same accessible data view. |
+| ModelComparison, ExperimentStatus, TrainingProgress | Supply models with id, name, values plus metrics with key and label. ExperimentStatus supports queued, running, paused, completed and failed. Pass step and total and optional epoch and loss to TrainingProgress. |
+| ResourceMeter, LogViewer, CodeBlock, Citation | Meter uses value, max and unit. LogViewer limits visible lines and lets readers switch following off. CodeBlock takes code and language with a clipboard action. Cite a title and href with optional authors and year. |
 
-## Selection and Input
+## Motion and validation
 
-Switch, Checkbox, RadioGroup, Slider, ChipGroup, TextField, TextArea, SearchField, SelectField and NumberInput. Selected chips use the full Actions engine and 118% target resting scale. Switches and other selection indicators use lightweight native controls and CSS motion; canonical switch morphs and fully physical slider tracks remain follow-up work. Text fields use regular geometry and stable text. NumberInput updates immediately, supports direct editing and uses a 230ms bounce. An optional idle-loaded OpenType/Flubber path performs a maximum 100ms morph for single-contour actual glyphs; compound glyphs, multi-digit changes, unavailable assets and reduced motion safely fall back to native text. No synthetic numeral outlines. Native select is used for accessibility; expressive popup, connected input collision physics and full specimen validation remain outstanding.
+SoftBody renders the capsule and aligns the label with it. ElasticChain operates in visual rows and vertical stacks. Keep room around each group for overshoot. Continuous loaders observe visibility and reduced motion. Digits are parsed once from the default 400/0 master, aligned by decimal place and drawn at a fixed advance. Each counter has its own interpolation, clipped to the exterior. Only canonical endpoint pairs enter the bounded cache. Unsupported formats, unavailable outlines and reduced motion render native text. Editing always uses a native input.
+
+The playground includes browser checks in its own repository. Exercise mouse, touch, keyboard, dark roles, reduced motion and forced colors. Synthetic examples do not measure model performance. Browser automation does not substitute for assistive technology and physical device testing.
+
+Web code is MIT. The font and its derivatives remain under the [SIL OFL](../../fonts/bubblgum-sans/OFL.txt). No audio or haptic effects are installed.

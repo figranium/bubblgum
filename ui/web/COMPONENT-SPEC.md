@@ -1,6 +1,6 @@
 # Bubblgum Web component specification
 
-Status: approved interaction direction and proposed expanded inventory; not a claim of implementation.
+Status: Web acceptance criteria. See README.md for implemented APIs and CHANGELOG.md for version status.
 
 ## Foundations
 Calm technology. Use the existing semantic tokens, Bubblgum Sans variable weight and ROND, stock Tabler icons, canonical Shapes and Motion SoftBody/ElasticChain. No public arbitrary theme, CSS, shape or physics overrides. Customize content, composition, semantic variants, supported sizes, controlled state and callbacks. Prefer circles and capsules for navigation/actions; avoid puzzle geometry and squircles. Large content surfaces prioritize readable layout. No default shadows or borders on actions. Sound/haptics deferred.

@@ -1,56 +1,334 @@
-import React,{useEffect,useRef,useState,useId,useLayoutEffect} from 'react';
-import flubber from 'flubber';
-import {shapes} from '@bubblgum/shapes';
-import {IconDots,IconX,IconPlus,IconChevronDown} from '@tabler/icons-react';
-import {Button,IconButton,SegmentedControl} from './index.jsx';
-import {animateDigits} from './digits.js';
-import {connectGroup} from './runtime.js';
-import './components.css';
-const weights={'circle':1,'soft-triangle':3,organic:4,capsule:2,'cookie-4':2,flower:4};
-const morphs=new Map();
-export function MorphingSpinner({label='Loading',size='standard'}){
- const ref=useRef(null),path=useRef(null),group=useRef(null);
- useEffect(()=>{let visible=false,raf=0,last=0,elapsed=0,angle=0,current='flower',next,interp;const mq=matchMedia('(prefers-reduced-motion: reduce)');
- function choose(){const pool=Object.keys(weights).filter(k=>k!==current&&shapes[k]);let n=Math.random()*pool.reduce((s,k)=>s+weights[k],0);next=pool.find(k=>(n-=weights[k])<0)||pool.at(-1);const key=current+':'+next;if(!morphs.has(key))morphs.set(key,flubber.interpolate(shapes[current].path,shapes[next].path,{maxSegmentLength:4}));interp=morphs.get(key)}
- choose();function tick(now){raf=0;const dt=last?Math.min(40,now-last):0;last=now;elapsed+=dt;angle=(angle+dt*.25)%360;const t=Math.min(1,elapsed/550);path.current.setAttribute('d',interp(t*t*(3-2*t)));group.current.setAttribute('transform','rotate('+angle+' 50 50)');if(t===1){current=next;elapsed=0;choose()}raf=requestAnimationFrame(tick)}
- function sync(){cancelAnimationFrame(raf);raf=0;last=0;if(visible&&!document.hidden&&!mq.matches)raf=requestAnimationFrame(tick);else if(mq.matches){path.current.setAttribute('d',shapes[current].path);group.current.removeAttribute('transform');elapsed=0;angle=0}}
- const io=new IntersectionObserver(([e])=>{visible=e.isIntersecting;sync()});io.observe(ref.current);mq.addEventListener('change',sync);document.addEventListener('visibilitychange',sync);return()=>{io.disconnect();cancelAnimationFrame(raf);mq.removeEventListener('change',sync);document.removeEventListener('visibilitychange',sync)}},[]);
- return <span ref={ref} className="bg-spinner" data-size={size} role="status" aria-label={label}><svg viewBox="0 0 100 100" aria-hidden="true"><g ref={group}><path ref={path} d={shapes.flower.path}/></g></svg></span>
+import React, { useEffect, useRef, useState, useId } from "react";
+import { interpolate } from "./flubber.js";
+import { shapes } from "@bubblgum/shapes";
+import { shapeWeights as weights } from "@bubblgum/motion/core";
+import { useReduced } from "./preference.js";
+import { IconX, IconChevronDown } from "@tabler/icons-react";
+import { Button, IconButton, AnimatedNumber } from "./index.jsx";
+import { Reveal } from "./cascade.jsx";
+const morphs = new Map();
+export function MorphingSpinner({ label = "Loading", size = "standard" }) {
+  const quiet = useReduced(),
+    ref = useRef(null),
+    path = useRef(null),
+    group = useRef(null);
+  useEffect(() => {
+    let visible = false,
+      raf = 0,
+      last = 0,
+      elapsed = 0,
+      angle = 0,
+      current = "flower",
+      next,
+      interp;
+    function choose() {
+      const pool = Object.keys(weights).filter(
+        (k) => k !== current && shapes[k],
+      );
+      let n = Math.random() * pool.reduce((s, k) => s + weights[k], 0);
+      next = pool.find((k) => (n -= weights[k]) < 0) || pool.at(-1);
+      const key = current + ":" + next;
+      if (!morphs.has(key))
+        morphs.set(
+          key,
+          interpolate(shapes[current].path, shapes[next].path, {
+            maxSegmentLength: 4,
+          }),
+        );
+      interp = morphs.get(key);
+    }
+    function tick(now) {
+      raf = 0;
+      const dt = last ? Math.min(40, now - last) : 0;
+      last = now;
+      elapsed += dt;
+      angle = (angle + dt * 0.25) % 360;
+      const t = Math.min(1, elapsed / 550);
+      path.current.setAttribute("d", interp(t * t * (3 - 2 * t)));
+      group.current.setAttribute("transform", "rotate(" + angle + " 50 50)");
+      if (t === 1) {
+        current = next;
+        elapsed = 0;
+        choose();
+      }
+      raf = requestAnimationFrame(tick);
+    }
+    function sync() {
+      cancelAnimationFrame(raf);
+      raf = 0;
+      last = 0;
+      if (visible && !document.hidden && !quiet) {
+        if (!interp) choose();
+        raf = requestAnimationFrame(tick);
+      } else if (quiet) {
+        path.current.setAttribute("d", shapes[current].path);
+        group.current.removeAttribute("transform");
+        elapsed = 0;
+        angle = 0;
+      }
+    }
+    const io = new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      sync();
+    });
+    io.observe(ref.current);
+    document.addEventListener("visibilitychange", sync);
+    return () => {
+      io.disconnect();
+      cancelAnimationFrame(raf);
+      document.removeEventListener("visibilitychange", sync);
+    };
+  }, [quiet]);
+  return (
+    <span
+      ref={ref}
+      className="bg-spinner"
+      data-size={size}
+      role="status"
+      aria-label={label}
+    >
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <g ref={group}>
+          <path ref={path} d={shapes.flower.path} />
+        </g>
+      </svg>
+    </span>
+  );
 }
-export function AnimatedNumber({value}){const ref=useRef(null),old=useRef(String(value));useLayoutEffect(()=>{const next=String(value),prev=old.current;old.current=next;if(prev!==next)return animateDigits(ref.current,prev,next)},[value]);return <span className="bg-animated-number" ref={ref}>{value}</span>}
-export function ProgressBar({value,max=100,label='Progress'}){const v=Math.max(0,Math.min(100,max>0?value/max*100:0));return <div className="bg-progress"><div className="bg-progress-label">{label}<AnimatedNumber value={Math.round(v)+'%'}/></div><div className="bg-progress-track" role="progressbar" aria-label={label} aria-valuenow={v}><div style={{width:v+'%'}}/></div></div>}
-export function Badge({children}){return <span className="bg-badge">{children}</span>}
-export function Counter({value}){return <Badge><AnimatedNumber value={value}/></Badge>}
-export function StatusIndicator({children,status='neutral'}){return <span className="bg-status" data-status={status}><i/>{children}</span>}
-export function Skeleton({lines=3}){return <div className="bg-skeleton" role="status" aria-label="Loading content">{Array.from({length:Math.max(1,Math.min(10,lines))},(_,i)=><i key={i} style={{width:i===lines-1?'65%':'100%'}}/>)}</div>}
-export function EmptyState({title,children,action}){return <section className="bg-empty"><h2>{title}</h2><p>{children}</p>{action}</section>}
-export function InlineAlert({children,title,kind='info'}){return <div className="bg-alert" data-kind={kind} role={kind==='error'?'alert':'status'}>{title&&<strong>{title}</strong>}{children}</div>}
-export function Toast({children,onDismiss}){return <div className="bg-toast" role="status"><span>{children}</span>{onDismiss&&<IconButton icon={IconX} label="Dismiss" onClick={onDismiss}/>}</div>}
-export function Disclosure({label,children}){return <details className="bg-disclosure"><summary>{label}</summary><div className="bg-arrival">{children}</div></details>}
-export function Accordion({items}){return <div className="bg-accordion">{items.map(item=><Disclosure key={item.id} label={item.label}>{item.content}</Disclosure>)}</div>}
-export function Avatar({name,src}){return <span className="bg-avatar" role="img" aria-label={name}>{src?<img src={src} alt=""/>:name.split(/\s+/).slice(0,2).map(s=>s[0]).join('').toUpperCase()}</span>}
-export function AvatarGroup({people}){return <div className="bg-avatars">{people.map((p,i)=><Avatar key={i} {...p}/>)}</div>}
-export function Metric({label,value,unit}){return <div className="bg-metric"><span>{label}</span><strong><AnimatedNumber value={value}/>{unit}</strong></div>}
-export function QuickActions({label='Quick actions',actions,moreActions=[]}){
- const [open,setOpen]=useState(false),[more,setMore]=useState(false),root=useRef(null),timer=useRef(null),suppressed=useRef(false),id=useId();
- function close(){setOpen(false);setMore(false)}
- useEffect(()=>{const outside=e=>{if(!root.current.contains(e.target))close()};document.addEventListener('pointerdown',outside);return()=>{document.removeEventListener('pointerdown',outside);clearTimeout(timer.current)}},[]);
- return <div ref={root} className="bg-quick" onPointerEnter={()=>clearTimeout(timer.current)} onPointerLeave={e=>{suppressed.current=false;if(e.pointerType!=='touch'&&!root.current.querySelector('.bg-quick-row')?.contains(document.activeElement)&&!root.current.querySelector('.bg-quick-more')?.contains(document.activeElement))timer.current=setTimeout(close,160)}} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))close()}} onKeyDown={e=>{if(e.key==='Escape'){e.stopPropagation();if(more){setMore(false);root.current.querySelector('[data-more] button')?.focus()}else{suppressed.current=true;close();root.current.querySelector('button')?.focus()}}}}>
- <div onPointerEnter={e=>{if(e.pointerType!=='touch'&&!suppressed.current)setOpen(true)}}><Button pressed={open} icon={open?IconX:IconPlus} onClick={()=>{suppressed.current=open;if(open)close();else setOpen(true)}}>{label}</Button></div>
- {open&&<div id={id} className="bg-quick-row">{actions.map((a,i)=><span key={a.id??i} className="bg-arrival" style={{animationDelay:Math.min(i,6)*28+'ms'}}><IconButton icon={a.icon} label={a.label} onClick={a.onClick}/></span>)}{moreActions.length>0&&<span data-more="" className="bg-arrival"><IconButton icon={more?IconX:IconDots} label={more?'Close more actions':'More actions'} pressed={more} onClick={()=>setMore(!more)}/></span>}</div>}
- {open&&more&&<div className="bg-quick-more" data-vertical={moreActions.length>3}>{moreActions.map((a,i)=><span key={a.id??i} className="bg-arrival" style={{animationDelay:Math.min(i,6)*28+'ms'}}><Button icon={a.icon} onClick={e=>{a.onClick?.(e);setMore(false);root.current.querySelector('[data-more] button')?.focus()}}>{a.label}</Button></span>)}</div>}</div>
+export function ProgressBar({ value, max = 100, label = "Progress" }) {
+  const v = Math.max(0, Math.min(100, max > 0 ? (value / max) * 100 : 0));
+  return (
+    <div className="bg-progress">
+      <div className="bg-progress-label">
+        {label}
+        <AnimatedNumber value={Math.round(v) + "%"} />
+      </div>
+      <div
+        className="bg-progress-track"
+        role="progressbar"
+        aria-label={label}
+        aria-valuenow={v}
+      >
+        <div style={{ width: v + "%" }} />
+      </div>
+    </div>
+  );
 }
-export function DropdownMenu({label,items}){const [open,set]=useState(false),root=useRef(null);useEffect(()=>{const f=e=>{if(!root.current.contains(e.target))set(false)};document.addEventListener('pointerdown',f);return()=>document.removeEventListener('pointerdown',f)},[]);return <div className="bg-dropdown" ref={root} onKeyDown={e=>{if(e.key==='Escape'){set(false);root.current.querySelector('button').focus()}}}><Button pressed={open} endIcon={IconChevronDown} onClick={()=>set(!open)}>{label}</Button>{open&&<div className="bg-dropdown-items">{items.map((a,i)=><span className="bg-arrival" key={a.id??i} style={{animationDelay:Math.min(i,6)*28+'ms'}}><Button onClick={e=>{a.onClick?.(e);set(false);root.current.querySelector('button').focus()}} icon={a.icon}>{a.label}</Button></span>)}</div>}</div>}
-export function Tooltip({children,label}){const id=useId();return <span className="bg-tooltip-host" aria-describedby={id}>{children}<span id={id} role="tooltip" className="bg-tooltip">{label}</span></span>}
-export function Dialog({open,onClose,title,children,actions}){const ref=useRef(null),id=useId();useEffect(()=>{const d=ref.current;if(open&&!d.open)d.showModal();else if(!open&&d.open)d.close()},[open]);return <dialog ref={ref} className="bg-dialog" aria-labelledby={id} onCancel={e=>{e.preventDefault();onClose?.()}}><h2 id={id} className="bg-arrival">{title}</h2><div className="bg-arrival" style={{animationDelay:'35ms'}}>{children}</div><div className="bg-arrival" style={{animationDelay:'70ms'}}>{actions}</div></dialog>}
-export function BottomSheet({open,onClose,title,children}){const ref=useRef(null),drag=useRef(null),id=useId();useEffect(()=>{const d=ref.current;if(open&&!d.open)d.showModal();else if(!open&&d.open)d.close()},[open]);function finish(e,cancel){if(!drag.current)return;const {y,t}=drag.current,dy=e.clientY-y;drag.current=null;ref.current.style.transform='';if(!cancel&&(dy>90||(dy>25&&dy/Math.max(1,performance.now()-t)>.5)))onClose?.()}return <dialog ref={ref} className="bg-dialog bg-sheet" aria-labelledby={id} onCancel={e=>{e.preventDefault();onClose?.()}}><div className="bg-sheet-handle" aria-hidden="true" onPointerDown={e=>{drag.current={y:e.clientY,t:performance.now()};e.currentTarget.setPointerCapture(e.pointerId)}} onPointerMove={e=>{if(drag.current){const dy=e.clientY-drag.current.y;ref.current.style.transform='translateY('+(dy<0?dy*.15:dy)+'px)'}}} onPointerUp={e=>finish(e,false)} onPointerCancel={e=>finish(e,true)}/><h2 id={id} className="bg-arrival">{title}</h2><div className="bg-arrival" style={{animationDelay:'45ms'}}>{children}</div><Button onClick={onClose}>Close</Button></dialog>}
-export function Navigation({items,value,onChange,label='Navigation',layout='horizontal'}){const ref=useRef(null);useEffect(()=>layout==='horizontal'?connectGroup(ref.current):undefined,[layout]);return <nav aria-label={label} className={'bg-nav bg-nav-'+layout}><div ref={ref} className={layout==='horizontal'?'bg-chain':'bg-nav-stack'}>{items.map(item=><Button key={item.value} icon={item.icon} pressed={value===item.value} disabled={item.disabled} onClick={()=>onChange?.(item.value)}>{item.label}</Button>)}</div></nav>}
-export function SiteHeader({brand,items,value,onChange,actions}){return <header className="bg-site-header"><div>{brand}</div><Navigation items={items} value={value} onChange={onChange}/><div>{actions}</div></header>}
-export function Dock(props){return <Navigation {...props}/>}
-export function NavigationRail(props){return <Navigation {...props} layout="vertical"/>}
-export function MobileHeader({brand,items,value,onChange}){const [open,set]=useState(false);return <header className="bg-mobile-header"><div>{brand}<IconButton icon={open?IconX:IconDots} label={open?'Close navigation':'Open navigation'} pressed={open} onClick={()=>set(!open)}/></div>{open&&<div className="bg-arrival"><Navigation layout="vertical" items={items} value={value} onChange={v=>{onChange?.(v);set(false)}}/></div>}</header>}
-export function Pagination({page,pages,onChange}){return <Navigation label="Pagination" value={String(page)} onChange={v=>onChange?.(Number(v))} items={Array.from({length:Math.min(100,pages)},(_,i)=>({value:String(i+1),label:String(i+1)}))}/>}
-export function Breadcrumbs({items}){return <nav aria-label="Breadcrumb"><ol className="bg-breadcrumbs">{items.map((a,i)=><li key={i}>{a.href?<a href={a.href}>{a.label}</a>:<span aria-current={i===items.length-1?'page':undefined}>{a.label}</span>}</li>)}</ol></nav>}
-export function Stepper({items,value,onChange}){return <Navigation label="Steps" items={items} value={value} onChange={onChange}/>}
-export function DataTable({columns,rows}){const [sort,set]=useState(null);const sorted=sort?[...rows].sort((a,b)=>{const x=a[sort.key],y=b[sort.key];return (typeof x==='number'&&typeof y==='number'?x-y:String(x).localeCompare(String(y)))*sort.dir}):rows;return <div className="bg-table-wrap"><table className="bg-table"><thead><tr>{columns.map(c=><th key={c.key} aria-sort={sort?.key===c.key?(sort.dir===1?'ascending':'descending'):'none'}><button onClick={()=>set({key:c.key,dir:sort?.key===c.key?-sort.dir:1})}>{c.label}</button></th>)}</tr></thead><tbody>{sorted.map((r,i)=><tr key={r.id??i}>{columns.map(c=><td key={c.key}>{c.render?c.render(r[c.key],r):r[c.key]}</td>)}</tr>)}</tbody></table></div>}
-export function BarChart({items,label='Chart',onSelect}){const max=Math.max(1,...items.map(i=>i.value));return <div className="bg-bar-chart" role="group" aria-label={label}>{items.map((i,n)=><button key={i.id??n} aria-label={i.label+': '+i.value} title={i.label+': '+i.value} onClick={()=>onSelect?.(i)} style={{height:Math.max(2,i.value/max*100)+'%'}}/>)}</div>}
+export function Badge({ children }) {
+  return <span className="bg-badge">{children}</span>;
+}
+export function Counter({ value }) {
+  return (
+    <Badge>
+      <AnimatedNumber value={value} />
+    </Badge>
+  );
+}
+export function StatusIndicator({ children, status = "neutral" }) {
+  return (
+    <span className="bg-status" data-status={status}>
+      <i />
+      {children}
+    </span>
+  );
+}
+export function Skeleton({ lines = 3 }) {
+  const ref = useRef(),
+    [visible, set] = useState(false);
+  useEffect(() => {
+    const io = new IntersectionObserver(([e]) => set(e.isIntersecting));
+    io.observe(ref.current);
+    return () => io.disconnect();
+  }, []);
+  return (
+    <div
+      ref={ref}
+      data-active={visible}
+      className="bg-skeleton"
+      role="status"
+      aria-label="Loading content"
+    >
+      {Array.from({ length: Math.max(1, Math.min(10, lines)) }, (_, i) => (
+        <i key={i} style={{ width: i === lines - 1 ? "65%" : "100%" }} />
+      ))}
+    </div>
+  );
+}
+export function EmptyState({ title, children, action }) {
+  return (
+    <section className="bg-empty">
+      <h2>{title}</h2>
+      <p>{children}</p>
+      {action}
+    </section>
+  );
+}
+export function InlineAlert({ children, title, kind = "info" }) {
+  return (
+    <div
+      className="bg-alert"
+      data-kind={kind}
+      role={kind === "error" ? "alert" : "status"}
+    >
+      {title && <strong>{title}</strong>}
+      {children}
+    </div>
+  );
+}
+export function Toast({ children, onDismiss, action }) {
+  return (
+    <div className="bg-toast" role="status">
+      <span>{children}</span>
+      {action}
+      {onDismiss && (
+        <IconButton icon={IconX} label="Dismiss" onClick={onDismiss} />
+      )}
+    </div>
+  );
+}
+export function Disclosure({ label, children, defaultOpen = false }) {
+  const [open, set] = useState(defaultOpen),
+    id = useId();
+  return (
+    <div className="bg-disclosure">
+      <Button
+        endIcon={IconChevronDown}
+        pressed={open}
+        expanded={open}
+        controls={open ? id : undefined}
+        onClick={() => set(!open)}
+      >
+        {label}
+      </Button>
+      <Reveal open={open} id={id}>
+        {children}
+      </Reveal>
+    </div>
+  );
+}
+export function Accordion({ items }) {
+  return (
+    <div className="bg-accordion">
+      {items.map((item) => (
+        <Disclosure key={item.id} label={item.label}>
+          {item.content}
+        </Disclosure>
+      ))}
+    </div>
+  );
+}
+export function Avatar({ name, src }) {
+  return (
+    <span className="bg-avatar" role="img" aria-label={name}>
+      {src ? (
+        <img src={src} alt="" />
+      ) : (
+        name
+          .split(/\s+/)
+          .slice(0, 2)
+          .map((s) => s[0])
+          .join("")
+          .toUpperCase()
+      )}
+    </span>
+  );
+}
+export function AvatarGroup({ people }) {
+  return (
+    <div className="bg-avatars">
+      {people.map((p, i) => (
+        <Avatar key={i} {...p} />
+      ))}
+    </div>
+  );
+}
+export function Metric({ label, value, unit }) {
+  return (
+    <div className="bg-metric">
+      <span>{label}</span>
+      <strong>
+        <AnimatedNumber value={value} />
+        {unit}
+      </strong>
+    </div>
+  );
+}
+export const Spinner = MorphingSpinner;
+export function CircularProgress({ value, max = 100, label = "Progress" }) {
+  const pct = Math.min(100, Math.max(0, max > 0 ? (100 * value) / max : 0));
+  return (
+    <div
+      className="bg-ring"
+      role="progressbar"
+      aria-label={label}
+      aria-valuenow={pct}
+    >
+      <svg aria-hidden viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="42" />
+        <circle
+          cx="50"
+          cy="50"
+          r="42"
+          pathLength="100"
+          strokeDasharray={pct + " 100"}
+        />
+      </svg>
+      <AnimatedNumber value={Math.round(pct) + "%"} />
+    </div>
+  );
+}
+export function Banner({ kind, title, children, onDismiss, action }) {
+  return (
+    <InlineAlert kind={kind} title={title}>
+      <div className="bg-banner">
+        {children}
+        {action}
+        {onDismiss && (
+          <IconButton icon={IconX} label="Dismiss" onClick={onDismiss} />
+        )}
+      </div>
+    </InlineAlert>
+  );
+}
+export function Snackbar(props) {
+  return <Toast {...props} />;
+}
+export function ContentSurface({ title, children, actions }) {
+  return (
+    <section className="bg-surface">
+      {title && <h3>{title}</h3>}
+      {children}
+      {actions && <footer>{actions}</footer>}
+    </section>
+  );
+}
+export function Divider() {
+  return <hr className="bg-divider" />;
+}
+export function List({ items, label, ordered = false }) {
+  const Tag = ordered ? "ol" : "ul";
+  return (
+    <Tag className="bg-list" aria-label={label}>
+      {items.map((item, i) => (
+        <li key={item.id ?? i}>
+          {item.href ? <a href={item.href}>{item.label}</a> : item.label}
+          {item.detail && <div>{item.detail}</div>}
+          {item.action}
+        </li>
+      ))}
+    </Tag>
+  );
+}
+export function Timeline({ items, label }) {
+  return (
+    <ol className="bg-timeline" aria-label={label}>
+      {items.map((item, i) => (
+        <li key={item.id ?? i}>
+          {item.time && <time>{item.time}</time>}
+          <strong>{item.label}</strong>
+          {item.detail && <div>{item.detail}</div>}
+        </li>
+      ))}
+    </ol>
+  );
+}
