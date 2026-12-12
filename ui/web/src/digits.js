@@ -13,13 +13,13 @@ export function animateDigits(el,from,to){
  const ns='http://www.w3.org/2000/svg',size=40,width=el.getBoundingClientRect().width,height=el.getBoundingClientRect().height;
  if(width>0&&height>0){
  const glyph=s=>{if(!cache.has(s))cache.set(s,ready.font.getPath(s,0,0,size).toPathData(2));return cache.get(s)};
- const a=glyph(from),b=glyph(to);
- // Flubber's single-contour interpolation does not preserve counters reliably.
- // Restrict to single closed contours; otherwise native numeral bounce is exact.
- if((a.match(/M/g)||[]).length===1&&(b.match(/M/g)||[]).length===1){
- const interp=ready.flubber.interpolate(a,b,{maxSegmentLength:3}),box=ready.font.getPath(to,0,0,size).getBoundingBox();
- overlay=document.createElementNS(ns,'svg');overlay.setAttribute('viewBox',`${box.x1-4} ${box.y1-4} ${box.x2-box.x1+8} ${box.y2-box.y1+8}`);overlay.setAttribute('aria-hidden','true');overlay.style.cssText='position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none';const p=document.createElementNS(ns,'path');p.setAttribute('fill','currentColor');overlay.append(p);el.append(overlay);el.style.color='transparent';p.style.color='var(--bubblgum-role-text)';const start=performance.now();const tick=now=>{if(cancelled)return;const t=Math.min(1,(now-start)/100);p.setAttribute('d',interp(t*t*(3-2*t)));if(t<1)frame=requestAnimationFrame(tick);else{overlay.remove();el.style.color='';}};frame=requestAnimationFrame(tick);
- }
+ const contours=s=>glyph(s).match(/M[^M]+/g)||[];
+ const box=ready.font.getPath(to,0,0,size).getBoundingBox();
+ const pairs=[];const a=contours(from),b=contours(to);
+ const center=p=>{const nums=p.match(/-?\d+(?:\.\d+)?/g)||[];return [Number(nums[0])||0,Number(nums[1])||0]};
+ const tiny=p=>{const [x,y]=center(p);return 'M'+x+','+y+'l0.001,0l0,0.001Z'};
+ for(let i=0;i<Math.max(a.length,b.length);i++)pairs.push(ready.flubber.interpolate(a[i]||tiny(b[i]),b[i]||tiny(a[i]),{maxSegmentLength:2}));
+ overlay=document.createElementNS(ns,'svg');overlay.setAttribute('viewBox',`${box.x1-4} ${box.y1-4} ${box.x2-box.x1+8} ${box.y2-box.y1+8}`);overlay.setAttribute('aria-hidden','true');overlay.style.cssText='position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none';const p=document.createElementNS(ns,'path');p.setAttribute('fill','currentColor');p.setAttribute('fill-rule','evenodd');p.style.color=getComputedStyle(el).color;overlay.append(p);el.append(overlay);el.style.color='transparent';const start=performance.now();const tick=now=>{if(cancelled)return;const t=Math.min(1,(now-start)/140);p.setAttribute('d',pairs.map(fn=>fn(t*t*(3-2*t))).join(' '));if(t<1)frame=requestAnimationFrame(tick);else{overlay.remove();el.style.color='';}};frame=requestAnimationFrame(tick);
  }
  }catch{overlay?.remove();el.style.color=''}
  }
