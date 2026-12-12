@@ -89,12 +89,7 @@ export function LoadingButton({
 export function PasswordField(props) {
   return <TextField {...props} type="password" />;
 }
-export function DatePicker(props) {
-  return <TextField {...props} type="date" />;
-}
-export function TimePicker(props) {
-  return <TextField {...props} type="time" />;
-}
+export { DatePicker, TimePicker } from "./pickers.jsx";
 export function RangeSlider({
   label,
   min = 0,

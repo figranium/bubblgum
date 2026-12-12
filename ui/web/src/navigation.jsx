@@ -106,11 +106,14 @@ export function SiteHeader({ brand, actions, position = "inline", ...props }) {
 export function MobileHeader({ brand, actions, ...props }) {
   const [open, set] = useState(false),
     root = useRef(),
+    trigger = useRef(),
     id = useId();
+  const focusTrigger = () =>
+    trigger.current?.firstElementChild?.focus({ preventScroll: true });
   useEffect(() => {
     if (!open) return;
     const outside = (e) => {
-      if (!root.current.contains(e.target)) set(false);
+      if (!root.current?.contains(e.target)) set(false);
     };
     document.addEventListener("pointerdown", outside);
     return () => document.removeEventListener("pointerdown", outside);
@@ -121,9 +124,10 @@ export function MobileHeader({ brand, actions, ...props }) {
       className="bg-mobile-header"
       onKeyDown={(e) => {
         if (open && e.key === "Escape") {
+          e.preventDefault();
           e.stopPropagation();
           set(false);
-          root.current.querySelector("[aria-expanded]").focus();
+          focusTrigger();
         }
       }}
     >
@@ -131,17 +135,19 @@ export function MobileHeader({ brand, actions, ...props }) {
         <div>{brand}</div>
         <div className="bg-utilities">
           {actions}
-          <IconButton
-            icon={open ? IconX : IconMenu2}
-            label={open ? "Close navigation" : "Open navigation"}
-            pressed={open}
-            expanded={open}
-            controls={open ? id : undefined}
-            onClick={() => set(!open)}
-          />
+          <div ref={trigger} className="bg-mobile-trigger">
+            <IconButton
+              icon={open ? IconX : IconMenu2}
+              label={open ? "Close navigation" : "Open navigation"}
+              pressed={open}
+              expanded={open}
+              controls={open ? id : undefined}
+              onClick={() => set((wasOpen) => !wasOpen)}
+            />
+          </div>
         </div>
       </div>
-      <Reveal id={id} open={open}>
+      <Reveal id={id} open={open} as="nav" label={props.label ?? "Navigation"}>
         {props.items.map((o) => (
           <Button
             key={o.value}
@@ -153,7 +159,7 @@ export function MobileHeader({ brand, actions, ...props }) {
             onClick={() => {
               props.onChange?.(o.value);
               set(false);
-              root.current.querySelector("[aria-expanded]").focus();
+              focusTrigger();
             }}
           >
             {o.label}
@@ -172,7 +178,8 @@ export function Tabs({ items, label = "Tabs", value, defaultValue, onChange }) {
     id = useId(),
     group = useRef();
   useEffect(() => connectGroup(group.current), []);
-  const active = items.findIndex((o) => o.value === v);
+  const selected = items.findIndex((o) => o.value === v && !o.disabled),
+    active = selected < 0 ? items.findIndex((o) => !o.disabled) : selected;
   function key(e) {
     const tabs = Array.from(group.current.querySelectorAll("button:enabled")),
       i = tabs.indexOf(e.currentTarget);
@@ -185,8 +192,8 @@ export function Tabs({ items, label = "Tabs", value, defaultValue, onChange }) {
     if (next == null) return;
     e.preventDefault();
     const button = tabs[(next + tabs.length) % tabs.length];
-    button.focus();
-    button.click();
+    button?.focus();
+    button?.click();
   }
   return (
     <div>

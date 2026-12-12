@@ -30,11 +30,11 @@ export function Cascade({ open, children }) {
     </div>
   ));
 }
-export function Reveal({ open, children, id }) {
+export function Reveal({ open, children, id, as: Tag = "div", label }) {
   const present = usePresence(open);
   return present ? (
-    <div id={id} className="bg-reveal" inert={!open || undefined}>
+    <Tag id={id} aria-label={label} className="bg-reveal" inert={!open || undefined}>
       <Cascade open={open}>{children}</Cascade>
-    </div>
+    </Tag>
   ) : null;
 }

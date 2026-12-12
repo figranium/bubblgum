@@ -9,13 +9,14 @@ function places(text) {
 export function AnimatedNumber({ value }) {
   const text = String(value), quiet = useReduced(), root = useRef(null);
   const previous = useRef(text), motions = useRef(new Map());
+  const canAnimate = typeof Element !== "undefined" && typeof Element.prototype.animate === "function";
   const parts = places(text);
   const valid = /^[-+−]?\d+(?:[, ]\d{3})*(?:\.\d+)?%?$/.test(text);
   useLayoutEffect(() => {
     const old = previous.current;
     previous.current = text;
     const host = root.current;
-    if (!host || quiet || !valid || old === text) return;
+    if (!host || quiet || !valid || !canAnimate || old === text) return;
     const prior = new Map(places(old).map(p => [p.key,p.char]));
     const changed = parts.map((p,i) => /^digit:/.test(p.key) && prior.get(p.key) !== p.char ? i : -1).filter(i => i >= 0);
     const numeric = s => Number(s.replace(/[, %]/g,"").replace("−","-"));
@@ -50,8 +51,8 @@ export function AnimatedNumber({ value }) {
       active.set(p.key,animation);
       animation.onfinish = () => { if(active.get(p.key)===animation){active.delete(p.key);animation.cancel();} };
     });
-  },[text,quiet,valid]);
-  useLayoutEffect(() => () => { for(const a of motions.current.values()) a.cancel(); motions.current.clear(); },[quiet]);
-  if (quiet || !valid) return <span className="bg-animated-number">{text}</span>;
+  },[text,quiet,valid,canAnimate]);
+  useLayoutEffect(() => () => { for(const a of motions.current.values()) a.cancel(); motions.current.clear(); },[quiet,valid,canAnimate]);
+  if (quiet || !valid || !canAnimate) return <span className="bg-animated-number">{text}</span>;
   return <span className="bg-animated-number"><span className="bg-sr">{text}</span><span ref={root} aria-hidden="true" className="bg-digit-run">{parts.map(p=><span className="bg-digit-slot" key={p.key}><span>{p.char}</span></span>)}</span></span>;
 }

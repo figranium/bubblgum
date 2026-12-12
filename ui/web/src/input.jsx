@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useId } from "react";
+import React, { useState, useLayoutEffect, useRef, useId } from "react";
 import {
   IconPlus,
   IconMinus,
@@ -9,6 +9,7 @@ import {
 import { IconButton } from "./index.jsx";
 import { useValue } from "./selection.jsx";
 import { AnimatedNumber } from "./number.jsx";
+import { SingleSelect } from "./select.jsx";
 export function Field({ label, children, error, success = false }) {
   const id = useId();
   return (
@@ -114,11 +115,15 @@ export function SearchField({
   );
 }
 export function SelectField({ label, options, error, success, ...props }) {
+  if (!props.multiple && !(props.size > 1)) {
+    return <SingleSelect {...attributes(props)} {...{ label, options, error, success }} />;
+  }
   return (
     <Field label={label} error={error} success={success}>
       {(id, err) => (
         <select
           {...attributes(props)}
+          size={props.size}
           aria-invalid={!!error}
           aria-describedby={err}
           id={id}
@@ -147,24 +152,33 @@ export function NumberInput({
     [editing, setEditing] = useState(false),
     [draft, setDraft] = useState(""),
     ref = useRef(null),
+    display = useRef(null),
+    restoreFocus = useRef(false),
+    finished = useRef(false),
     id = useId();
   const bound = (v) => Math.min(max, Math.max(min, Number(v.toFixed(10))));
   const update = (v) => {
     if (Number.isFinite(v)) set(bound(v));
   };
   function edit() {
+    finished.current = false;
     setDraft(String(n));
     setEditing(true);
   }
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (editing) {
-      ref.current?.focus();
+      ref.current?.focus({ preventScroll: true });
       ref.current?.select();
+    } else if (restoreFocus.current) {
+      restoreFocus.current = false;
+      display.current?.focus({ preventScroll: true });
     }
   }, [editing]);
-  function commit() {
-    const v = Number(draft);
-    if (draft.trim() && Number.isFinite(v)) update(v);
+  function finish(input, commit, returnFocus) {
+    if (finished.current) return;
+    finished.current = true;
+    if (commit && !disabled) update(input.valueAsNumber);
+    restoreFocus.current = returnFocus;
     setEditing(false);
   }
   return (
@@ -189,19 +203,18 @@ export function NumberInput({
               step={step}
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
-              onBlur={commit}
+              disabled={disabled}
+              onBlur={(e) => finish(e.currentTarget, true, false)}
               onKeyDown={(e) => {
-                if (e.key === "Enter") e.currentTarget.blur();
-                if (e.key === "Escape") {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  setDraft(String(n));
-                  setEditing(false);
-                }
+                if (e.key !== "Enter" && e.key !== "Escape") return;
+                e.preventDefault();
+                e.stopPropagation();
+                finish(e.currentTarget, e.key === "Enter", true);
               }}
             />
           ) : (
             <button
+              ref={display}
               className="bg-number-value"
               type="button"
               disabled={disabled}

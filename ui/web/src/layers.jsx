@@ -60,9 +60,14 @@ function usePopup(open, close, placement = "bottom") {
     };
   }, [open, close]);
   function restore() {
-    root.current
-      ?.querySelector("button,a,[tabindex]")
-      ?.focus({ preventScroll: true });
+    const reference = refs.reference.current?.contextElement ??
+      refs.reference.current;
+    const selector = "button:enabled,a[href],[tabindex]";
+    (reference?.matches?.(selector)
+      ? reference
+      : reference?.querySelector?.(selector) ??
+        root.current?.firstElementChild?.querySelector(selector)
+    )?.focus({ preventScroll: true });
   }
   function keys(e) {
     if (!open) return;
@@ -90,7 +95,9 @@ function usePopup(open, close, placement = "bottom") {
         ? 0
         : e.key === "End"
           ? n - 1
-          : (i + n + (e.key === "ArrowDown" ? 1 : -1)) % n
+          : i < 0
+            ? (e.key === "ArrowDown" ? 0 : n - 1)
+            : (i + n + (e.key === "ArrowDown" ? 1 : -1)) % n
     ]?.focus();
   }
   return {
