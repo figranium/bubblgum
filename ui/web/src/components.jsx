@@ -96,7 +96,7 @@ export function MorphingSpinner({ label = "Loading", size = "standard" }) {
   );
 }
 export function ProgressBar({ value, max = 100, label = "Progress" }) {
-  const v = Math.max(0, Math.min(100, max > 0 ? (value / max) * 100 : 0));
+  const v = Math.max(0, Math.min(100, Number.isFinite(value) && Number.isFinite(max) && max > 0 ? (value / max) * 100 : 0));
   return (
     <div className="bg-progress">
       <div className="bg-progress-label">
@@ -255,7 +255,7 @@ export function Metric({ label, value, unit }) {
 }
 export const Spinner = MorphingSpinner;
 export function CircularProgress({ value, max = 100, label = "Progress" }) {
-  const pct = Math.min(100, Math.max(0, max > 0 ? (100 * value) / max : 0));
+  const pct = Math.min(100, Math.max(0, Number.isFinite(value) && Number.isFinite(max) && max > 0 ? (100 * value) / max : 0));
   return (
     <div
       className="bg-ring"
