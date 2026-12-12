@@ -210,6 +210,7 @@ function Picker({ type, label, error, success, value, defaultValue = "", disable
   const Icon = type === "date" ? IconCalendar : IconClock;
   const display = type === "date" && Number.isFinite(numberDate(selected)) ?
     dateLabel.format(numberDate(selected)) : selected;
+  const prompt = placeholder || (type === "date" ? "Choose a date" : "Choose a time");
   const portal = expanded && trigger.current?.ownerDocument;
   return <Field label={label} error={error || invalid} success={success}>
     {(id, err) => <>
@@ -224,12 +225,12 @@ function Picker({ type, label, error, success, value, defaultValue = "", disable
           if (e.currentTarget.form?.querySelector(":invalid") === e.currentTarget) trigger.current?.focus();
         }} />
       <button type="button" id={id} ref={setReference}
-        className="bg-picker-trigger" disabled={disabled || readOnly} aria-label={label + (display ? ": " + display : "")}
+        className="bg-picker-trigger" disabled={disabled || readOnly} aria-label={label + ": " + (display || prompt)}
         aria-invalid={!!(error || invalid)} aria-describedby={err || native["aria-describedby"]}
         aria-haspopup="dialog" aria-expanded={expanded} aria-controls={expanded ? panelId : undefined}
         onClick={() => expanded ? close() : setOpen(true)}
         onKeyDown={e => { if (e.key === "ArrowDown" && !expanded) { e.preventDefault(); setOpen(true); } }}>
-        <span data-placeholder={!display || undefined}>{display || placeholder || (type === "date" ? "Choose a date" : "Choose a time")}</span>
+        <span data-placeholder={!display || undefined}>{display || prompt}</span>
         <Icon size={21} aria-hidden="true" />
       </button>
       {portal && createPortal(
