@@ -29,3 +29,5 @@ export function SegmentedControl({options,value,onChange,defaultValue,label='Opt
 
 export * from './selection.jsx';
 export * from './input.jsx';
+
+export * from './components.jsx';
