@@ -47,7 +47,7 @@ export function ExperimentStatus({ status, name }) {
       }
     >
       {name && name + " · "}
-      {status}
+      {status.charAt(0).toUpperCase() + status.slice(1)}
     </StatusIndicator>
   );
 }
