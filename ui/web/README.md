@@ -2,6 +2,8 @@
 
 React components for Figranium. The package stays private. From the repository root run `npm ci`, `npm test`, `npm run typecheck -w ui/web` and `npm run build`. Use `npm run dev -w ui/web` for the small development specimen. The full interactive catalog is a separate application in figranium-site/playground.
 
+![Bubblgum Web: model benchmark controls, live training progress, and a shape-masked password field](documentation/specimen.png)
+
 ```jsx
 import { Button, ChipGroup, BottomSheet } from '@bubblgum/ui-web'
 import { IconPlus } from '@tabler/icons-react'
@@ -49,7 +51,7 @@ The [declarations](index.d.ts) list the exact types. Arrays are read-only inputs
 
 ## Motion and validation
 
-SoftBody renders the capsule and aligns the label with it. ElasticChain operates in visual rows and vertical stacks. Keep room around each group for overshoot. Continuous loaders observe visibility and reduced motion. Animated numbers use native Bubblgum Sans glyphs and exchange only changed digits, with attenuated movement in adjacent places. Separators stay fixed within their place-value runs. Unsupported formats, unavailable Web Animations and reduced motion render native text. Editing always uses a native input.
+SoftBody renders the capsule and aligns the label with it. ElasticChain operates in visual rows and vertical stacks. Keep room around each group for overshoot. Continuous loaders observe visibility and reduced motion. Animated numbers keep one native Bubblgum Sans glyph per place. Changed digits and nearby neighbors can pulse once at the start of a rapid sequence; subsequent values stay current without restarting animations. Separators stay fixed within their place-value runs. Unsupported formats, unavailable Web Animations and reduced motion render native text. Editing always uses a native input.
 
 The playground includes browser checks in its own repository. Exercise mouse, touch, keyboard, dark roles, reduced motion and forced colors. Synthetic examples do not measure model performance. Browser automation does not substitute for assistive technology and physical device testing.
 

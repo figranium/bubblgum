@@ -2,6 +2,8 @@
 
 Framework-independent soft-body SVG physics, weighted morph loading and elastic chains. Tokens define the approved values; Shapes supplies the canonical contours. Flubber handles arbitrary path interpolation. Jelly.js is available as a separate canvas adapter; it is not the solver for interactive SVG controls (its velocity-driven repulsion and own animation loop do not reproduce the approved localized attraction).
 
+![Bubblgum Motion: connected capsules compress and rebound beside the spinning shape loader](documentation/specimen.gif)
+
 ## Develop
 
 From this directory, run `npm install`, `npm test`, then `npm run dev`. The example uses the local Bubblgum Sans font. No external font CDN is required. Local file dependencies are intended for monorepo development; publishing requires normal registry dependency versions.

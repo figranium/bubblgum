@@ -15,4 +15,4 @@ The root [SIL Open Font License](OFL.txt) applies only to Bubblgum Sans under [`
 
 ## Development
 
-Install from the root with `npm ci`. Run `npm test`, `npm run typecheck -w ui/web` and `npm run build`. See [contributing](CONTRIBUTING.md), [Web implementation](skills/bubblgum-web/SKILL.md) and [interaction review](skills/bubblgum-review/SKILL.md). The [playground](https://figranium.dev/playground) is maintained separately from the component packages.
+Install from the root with `npm ci`. Run `npm test`, `npm run typecheck -w ui/web` and `npm run build`. See [contributing](CONTRIBUTING.md), [Web implementation](skills/bubblgum-web/SKILL.md) and [interaction review](skills/bubblgum-review/SKILL.md). The [playground](https://figranium.dev/design/playground/) is maintained separately from the component packages.

@@ -962,4 +962,26 @@ export const tokens = {
   "policy.iconActive": "stock-tabler",
   "policy.motionIntensity": "context-dependent"
 };
+export const accentPresets = {
+  "pink": {
+    "label": "Pink",
+    "color": "#f68bcc"
+  },
+  "coral": {
+    "label": "Coral",
+    "color": "#ff9b89"
+  },
+  "lilac": {
+    "label": "Lilac",
+    "color": "#cbabff"
+  },
+  "blue": {
+    "label": "Blue",
+    "color": "#91b9ff"
+  },
+  "mint": {
+    "label": "Mint",
+    "color": "#6ce0c3"
+  }
+};
 export default tokens;

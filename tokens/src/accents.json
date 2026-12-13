@@ -1,0 +1,39 @@
+{
+  "pink": { "label": "Pink" },
+  "coral": {
+    "label": "Coral",
+    "colors": {
+      "pink": "#ff9b89", "blush": "#ffe9e1", "ink": "#421c25",
+      "accent": "#973749", "hover": "#762b39", "muted": "#764755",
+      "mauve": "#b57683", "line": "#e9b2ad", "paper": "#fff8f5",
+      "dark": "#261419", "darkSurface": "#553039"
+    }
+  },
+  "lilac": {
+    "label": "Lilac",
+    "colors": {
+      "pink": "#cbabff", "blush": "#f2e8ff", "ink": "#321e49",
+      "accent": "#7045a1", "hover": "#55347a", "muted": "#65487c",
+      "mauve": "#9e82b7", "line": "#d4b9eb", "paper": "#fcf8ff",
+      "dark": "#21152e", "darkSurface": "#4b355f"
+    }
+  },
+  "blue": {
+    "label": "Blue",
+    "colors": {
+      "pink": "#91b9ff", "blush": "#e8efff", "ink": "#1d2b51",
+      "accent": "#3b529e", "hover": "#30427b", "muted": "#435581",
+      "mauve": "#7e94c4", "line": "#b5c7eb", "paper": "#f8faff",
+      "dark": "#141e33", "darkSurface": "#304467"
+    }
+  },
+  "mint": {
+    "label": "Mint",
+    "colors": {
+      "pink": "#6ce0c3", "blush": "#dff8ef", "ink": "#143d35",
+      "accent": "#296859", "hover": "#214f45", "muted": "#3c665d",
+      "mauve": "#6c9b91", "line": "#a8d4ca", "paper": "#f4fcf9",
+      "dark": "#10251f", "darkSurface": "#2b5148"
+    }
+  }
+}
