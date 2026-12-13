@@ -1,4 +1,5 @@
 @import "@bubblgum/tokens/css";
+@import "./password-mask.css";
 @font-face {
   font-family: "Bubblgum Sans";
   src: url("../../../fonts/bubblgum-sans/fonts/webfonts/BubblgumSans-Variable.woff2")
@@ -395,6 +396,15 @@
   min-height: 140px;
   resize: vertical;
   line-height: 1.5;
+}
+/* Replace only browser-generated mask glyphs. Keep the native password input,
+   including its caret, selection, autofill, and form submission. */
+.bg-field-shell input[type="password"] {
+  font-family: "Bubblgum Password Mask", var(--bubblgum-typography-family-sans);
+  font-feature-settings: "calt" 1;
+}
+.bg-field-shell input[type="password"]::placeholder {
+  font-family: var(--bubblgum-typography-family-sans);
 }
 .bg-field-shell input::placeholder,
 .bg-field-shell textarea::placeholder {

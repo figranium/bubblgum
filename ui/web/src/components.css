@@ -190,6 +190,5 @@
 .bg-digit-run { display: inline-flex; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .bg-digit-slot { position: relative; display: inline-grid; place-items: center; }
 .bg-digit-slot > span { display: inline-block; transform-origin: 50% 65%; }
-.bg-digit-slot > .bg-digit-exit { position: absolute; inset: 0; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .bg-progress-track > div { transition: none; } }
 [data-motion="reduce"] .bg-progress-track > div { transition: none; }
