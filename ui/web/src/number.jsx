@@ -2,6 +2,8 @@ import React, { useLayoutEffect, useRef } from "react";
 import { useReduced } from "./preference.js";
 
 const digit = /^\d$/;
+const burstGap = 100;
+const maxAnimatedDigits = 4;
 const numeric = (text) => Number(text.replace(/[, %]/g, "").replace("−", "-"));
 
 // Key digits by decimal place so a carry preserves existing slots.
@@ -18,6 +20,7 @@ export function AnimatedNumber({ value }) {
   const quiet = useReduced();
   const root = useRef(null);
   const previous = useRef(text);
+  const lastUpdate = useRef(-Infinity);
   const motions = useRef(new Map());
   const canAnimate =
     typeof Element !== "undefined" && typeof Element.prototype.animate === "function";
@@ -30,41 +33,46 @@ export function AnimatedNumber({ value }) {
     const host = root.current;
     if (!host || quiet || !valid || !canAnimate || old === text) return;
 
-    const prior = new Map(places(old).map(({ key, char }) => [key, char]));
-    const changed = parts.flatMap(({ key, char }, index) =>
-      digit.test(char) && prior.get(key) !== char ? [index] : [],
-    );
-    const currentKeys = new Set(parts.map(({ key }) => key));
+    const now = performance.now();
+    const inBurst = now - lastUpdate.current < burstGap;
+    lastUpdate.current = now;
     const active = motions.current;
+    const currentKeys = new Set(parts.map(({ key }) => key));
     for (const [key, animation] of active) {
       if (currentKeys.has(key)) continue;
       animation.cancel();
       active.delete(key);
     }
+    // A burst keeps every value current but only animates its first update.
+    // Existing pulses finish; never sample layout or restart an active glyph.
+    if (inBurst) return;
+
+    const prior = new Map(places(old).map(({ key, char }) => [key, char]));
+    const changed = parts.flatMap(({ key, char }, index) =>
+      digit.test(char) && prior.get(key) !== char ? [index] : [],
+    );
     if (!changed.length) return;
 
     const direction = numeric(text) >= numeric(old) ? 1 : -1;
-    Array.from(host.children).forEach((slot, index) => {
-      const { key, char } = parts[index];
-      const glyph = slot.firstElementChild;
-      if (!glyph || !digit.test(char)) return;
+    const targets = parts.flatMap(({ key, char }, index) => {
+      if (!digit.test(char) || active.has(key)) return [];
       const distance = Math.min(...changed.map((other) => Math.abs(other - index)));
-      if (distance > 2) return;
+      return distance <= 2 ? [{ key, index, distance }] : [];
+    });
+    targets.sort((a, b) => a.distance - b.distance || b.index - a.index);
 
-      // Retarget the single, fully opaque glyph from its current pose. Never
-      // stack outgoing glyphs or add displacement to an interrupted animation.
-      const running = active.get(key);
-      const start = running ? getComputedStyle(glyph).transform : "none";
-      running?.cancel();
+    for (const { key, index, distance } of targets.slice(0, maxAnimatedDigits)) {
+      const glyph = host.children[index]?.firstElementChild;
+      if (!glyph) continue;
       const strength = Math.pow(0.42, distance);
       const animation = glyph.animate(
         [
-          { transform: start },
+          { transform: "none" },
           { transform: `translateY(${-direction * 0.07 * strength}em) scaleY(${1 + 0.1 * strength})`, offset: 0.28 },
           { transform: `translateY(${direction * 0.025 * strength}em) scaleY(${1 - 0.05 * strength})`, offset: 0.68 },
           { transform: "none" },
         ],
-        { duration: 170, delay: running ? 0 : 12 * distance, easing: "ease-out", fill: "both" },
+        { duration: 170, delay: 12 * distance, easing: "ease-out", fill: "both" },
       );
       active.set(key, animation);
       animation.onfinish = () => {
@@ -72,7 +80,7 @@ export function AnimatedNumber({ value }) {
         active.delete(key);
         animation.cancel();
       };
-    });
+    }
   }, [text, quiet, valid, canAnimate]);
 
   useLayoutEffect(
