@@ -10,6 +10,7 @@ import { IconButton } from "./index.jsx";
 import { useValue } from "./selection.jsx";
 import { AnimatedNumber } from "./number.jsx";
 import { SingleSelect } from "./select.jsx";
+import { reduced } from "./preference.js";
 export function Field({ label, children, error, success = false }) {
   const id = useId();
   return (
@@ -36,8 +37,51 @@ function attributes({
 }) {
   return props;
 }
-export function TextField({ label, error, success, type = "text", ...props }) {
+export function TextField({ label, error, success, type = "text", onInput, ...props }) {
   const [show, setShow] = useState(false);
+  const echo = useRef(null), frame = useRef(0), pulse = useRef(null);
+  const masked = type === "password" && !show;
+  useLayoutEffect(() => () => {
+    if (frame.current) cancelAnimationFrame(frame.current);
+    pulse.current?.cancel();
+  }, [masked]);
+
+  function inputMask(event) {
+    const input = event.currentTarget;
+    const { inputType, data, isComposing } = event.nativeEvent;
+    onInput?.(event);
+    // Only echo ordinary typing. Autofill, bulk insertion, and deletion stay quiet.
+    if (!masked || inputType !== "insertText" || !data || [...data].length !== 1
+        || isComposing || reduced()) return;
+    if (frame.current) cancelAnimationFrame(frame.current);
+    frame.current = requestAnimationFrame(() => {
+      frame.current = 0;
+      const dot = echo.current;
+      const caret = input.selectionEnd;
+      if (!dot?.animate || input.type !== "password" || !caret || reduced()
+          || document.activeElement !== input) return;
+      const style = getComputedStyle(input);
+      if (!style.fontFamily.includes("Bubblgum Password Mask")
+          || !document.fonts?.check('16px "Bubblgum Password Mask"', "•")) return;
+      // The masking font has a fixed 1em advance. Follow the insertion point,
+      // even after a selection edit or when the native input has scrolled.
+      const advance = parseFloat(style.fontSize);
+      const left = parseFloat(style.paddingLeft);
+      const right = input.clientWidth - parseFloat(style.paddingRight);
+      const distance = (caret - .5) * advance;
+      const x = (style.direction === "rtl" ? right - distance : left + distance)
+        - input.scrollLeft;
+      if (x - advance / 2 < left || x + advance / 2 > right) return;
+      dot.style.left = input.offsetLeft + x + "px";
+      dot.style.width = dot.style.height = advance + "px";
+      pulse.current?.cancel();
+      pulse.current = dot.animate([
+        { transform: "translate(-50%, -50%) scale(.58)", opacity: .58 },
+        { transform: "translate(-50%, -50%) scale(1.38)", opacity: 0 },
+      ], { duration: 150, easing: "cubic-bezier(.16, .8, .3, 1)" });
+    });
+  }
+
   return (
     <Field label={label} error={error} success={success}>
       {(id, err) => (
@@ -46,9 +90,11 @@ export function TextField({ label, error, success, type = "text", ...props }) {
             {...attributes(props)}
             id={id}
             type={type === "password" && show ? "text" : type}
+            onInput={masked ? inputMask : onInput}
             aria-invalid={!!error}
             aria-describedby={err}
           />
+          {masked && <span ref={echo} className="bg-password-echo" aria-hidden="true" />}
           {type === "password" && (
             <IconButton
               disabled={props.disabled}

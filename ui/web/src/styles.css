@@ -406,6 +406,21 @@
 .bg-field-shell input[type="password"]::placeholder {
   font-family: var(--bubblgum-typography-family-sans);
 }
+.bg-password-echo {
+  position: absolute;
+  top: 50%;
+  box-sizing: border-box;
+  pointer-events: none;
+  opacity: 0;
+  border: 1.5px solid var(--bubblgum-role-primary);
+  border-radius: 50%;
+}
+:root[data-motion="reduce"] .bg-password-echo {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bg-password-echo { display: none; }
+}
 .bg-field-shell input::placeholder,
 .bg-field-shell textarea::placeholder {
   color: inherit;
