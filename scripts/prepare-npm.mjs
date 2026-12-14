@@ -5,80 +5,45 @@ import { build } from 'vite';
 
 const root = resolve(import.meta.dirname, '..');
 const out = join(root, '.npm-release');
+const dest = join(out, 'bubblgum');
 await rm(out, { recursive: true, force: true });
-await mkdir(out, { recursive: true });
+await mkdir(dest, { recursive: true });
 const read = async p => JSON.parse(await readFile(p, 'utf8'));
-const write = (p, v) => writeFile(p, JSON.stringify(v, null, 2) + '\n');
-const packages = ['tokens', 'shapes', 'motion', 'ui/web'];
-const versions = {};
-for (const dir of packages) {
-  const p = await read(join(root, dir, 'package.json'));
-  versions[p.name] = p.version;
-}
-const metadata = dir => ({
-  repository: { type: 'git', url: 'git+https://github.com/figranium/bubblgum.git', directory: dir },
-  homepage: 'https://figranium.dev/design',
-  bugs: { url: 'https://github.com/figranium/bubblgum/issues' },
-  publishConfig: { access: 'public' }
-});
-for (const dir of packages) {
-  const source = join(root, dir);
-  const dest = join(out, dir.replaceAll('/', '-'));
-  await mkdir(dest, { recursive: true });
-  const p = await read(join(source, 'package.json'));
-  delete p.private;
-  delete p.scripts;
-  delete p.devDependencies;
-  for (const [name, version] of Object.entries(p.dependencies || {})) {
-    if (version.startsWith('file:')) {
-      if (!versions[name]) throw new Error('Unknown workspace dependency: ' + name);
-      p.dependencies[name] = versions[name];
-    }
+const web = await read(join(root, 'ui/web/package.json'));
+const motion = await read(join(root, 'motion/package.json'));
+const dependencies = Object.fromEntries(Object.entries({...motion.dependencies, ...web.dependencies}).filter(([name]) => !name.startsWith('@bubblgum/')));
+const external = id => Object.keys({...dependencies, ...web.peerDependencies}).some(name => id === name || id.startsWith(name + '/'));
+await build({
+  root: join(root, 'ui/web'), configFile: false,
+  esbuild: { jsx: 'automatic' },
+  build: {
+    outDir: join(dest, 'dist'), emptyOutDir: true,
+    lib: { entry: { index: join(root, 'ui/web/src/index.jsx'), motion: join(root, 'motion/index.js'), shapes: join(root, 'shapes/index.js'), tokens: join(root, 'tokens/dist/index.js') }, formats: ['es'], fileName: (_, name) => name + '.js', cssFileName: 'styles' },
+    rollupOptions: { external }
   }
-  Object.assign(p, metadata(dir));
-  if (dir === 'ui/web') {
-    await build({
-      root: source, configFile: false,
-      build: {
-        outDir: join(dest, 'dist'), emptyOutDir: true,
-        lib: { entry: join(source, 'src/index.jsx'), formats: ['es'], fileName: () => 'index.js', cssFileName: 'styles' },
-        rollupOptions: { external: id => Object.keys({...p.dependencies, ...p.peerDependencies}).some(name => id === name || id.startsWith(name + '/')) && !id.endsWith('/css') }
-      }
-    });
-    await cp(join(source, 'index.d.ts'), join(dest, 'index.d.ts'));
-    p.exports = { '.': { types: './index.d.ts', import: './dist/index.js' }, './css': './dist/styles.css' };
-    p.files = ['dist', 'index.d.ts', 'README.md', 'LICENSE', 'OFL.txt'];
-    p.sideEffects = ['**/*.css'];
-    await cp(join(root, 'fonts/bubblgum-sans/OFL.txt'), join(dest, 'OFL.txt'));
-  } else {
-    for (const item of p.files || []) {
-      if (item === 'README.md' || item === 'LICENSE') continue;
-      await cp(join(source, item), join(dest, item), { recursive: true });
-    }
+});
+for (const [source, target] of [['ui/web/index.d.ts','index.d.ts'],['motion/index.d.ts','motion.d.ts'],['shapes/index.d.ts','shapes.d.ts'],['tokens/dist/index.d.ts','tokens.d.ts']]) {
+  let types = await readFile(join(root, source), 'utf8');
+  types = types.replace(/@bubblgum\/(motion|shapes|tokens)/g, './$1.js');
+  await writeFile(join(dest, target), types);
+}
+for (const [source, target] of [['fonts/bubblgum-sans/fonts','fonts'],['fonts/bubblgum-sans/fonts.css','fonts.css'],['fonts/bubblgum-sans/OFL.txt','OFL.txt'],['shapes/svg','shapes/svg'],['shapes/src/shapes.json','shapes/shapes.json'],['tokens/dist/tokens.json','tokens.json'],['tokens/dist/tokens.css','tokens.css'],['skills','skills'],['README.md','README.md'],['LICENSE','LICENSE']]) {
+  await mkdir(resolve(join(dest,target),'..'), {recursive:true});
+  await cp(join(root, source), join(dest,target), {recursive:true});
+}
+for (const dir of ['motion','tokens','shapes','ui/web']) {
+  for (const entry of await readdir(join(root,dir))) {
+    if (/^(LICENSE|NOTICE)(\.|$)/i.test(entry)) await cp(join(root,dir,entry),join(dest,dir.replaceAll('/','-')+'-'+entry));
   }
-  await cp(join(source, 'README.md'), join(dest, 'README.md'));
-  if (p.license === 'MIT') await cp(join(source, 'LICENSE'), join(dest, 'LICENSE'));
-  if (!p.license) throw new Error('License must be confirmed for ' + p.name);
-  await write(join(dest, 'package.json'), p);
 }
-const fontDir = 'fonts/bubblgum-sans';
-const fontDest = join(out, 'sans');
-await mkdir(fontDest, { recursive: true });
-for (const item of ['fonts', 'fonts.css', 'README.md', 'OFL.txt']) await cp(join(root, fontDir, item), join(fontDest, item), { recursive: true });
-await write(join(fontDest, 'package.json'), {
-  name: '@bubblgum/sans', version: process.env.BUBBLGUM_SANS_VERSION || '0.5.0', license: 'OFL-1.1',
-  exports: { './css': './fonts.css', './fonts/*': './fonts/*' }, files: ['fonts', 'fonts.css', 'README.md', 'OFL.txt'], ...metadata(fontDir)
-});
-const skillDest = join(out, 'skills');
-await mkdir(skillDest, { recursive: true });
-for (const entry of await readdir(join(root, 'skills'), { withFileTypes: true })) {
-  if (entry.isDirectory()) await cp(join(root, 'skills', entry.name), join(skillDest, entry.name), { recursive: true });
-}
-await write(join(skillDest, 'package.json'), {
-  name: '@bubblgum/skills', version: '0.1.0', private: true, license: 'UNLICENSED',
-  files: ['bubblgum-*'], ...metadata('skills')
-});
-for (const dir of [...packages.map(d => d.replaceAll('/', '-')), 'sans', 'skills']) {
-  execFileSync('npm', ['pack', '--pack-destination', out], { cwd: join(out, dir), stdio: 'inherit' });
-}
-console.log('Tarballs staged only; nothing published.');
+const entry = name => ({types: './'+name+'.d.ts', import:'./dist/'+name+'.js'});
+const manifest = {
+  name:'bubblgum', version:process.env.BUBBLGUM_VERSION || web.version, type:'module', license:'Apache-2.0',
+  description:'Figranium’s expressive design system, including components, motion, typography and agent skills.',
+  exports:{'.':entry('index'),'./css':'./dist/styles.css','./motion':entry('motion'),'./shapes':entry('shapes'),'./tokens':entry('tokens'),'./fonts':'./fonts.css','./fonts/*':'./fonts/*','./shapes/svg/*':'./shapes/svg/*','./shapes/json':'./shapes/shapes.json','./tokens/json':'./tokens.json','./tokens/css':'./tokens.css','./skills/*':'./skills/*'},
+  sideEffects:['**/*.css'], dependencies, peerDependencies:web.peerDependencies,
+  repository:{type:'git',url:'git+https://github.com/figranium/bubblgum.git'},homepage:'https://figranium.dev/design',bugs:{url:'https://github.com/figranium/bubblgum/issues'},publishConfig:{access:'public'}
+};
+await writeFile(join(dest,'package.json'),JSON.stringify(manifest,null,2)+'\n');
+execFileSync('npm',['pack','--pack-destination',out],{cwd:dest,stdio:'inherit'});
+console.log('Single bubblgum tarball staged; nothing published.');
