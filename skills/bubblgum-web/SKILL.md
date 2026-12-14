@@ -37,3 +37,7 @@ Read ui/web/README.md and index.d.ts for the shipped contract. Use COMPONENT-SPE
 ## Custom composition and component selection
 
 Reuse the design language, not necessarily the component. Prefer existing components only when their semantics, interaction and visual composition genuinely fit. Do not force specialized interfaces into generic cards, controls or layouts. When no perfect match exists, compose or implement a custom component using Bubblgum Sans, Tokens, Shapes and Motion (including SoftBody, ElasticChain and Cascade where meaningful). Preserve accessibility, responsive behavior, semantic colors and interruption-safe physics. Avoid both excessive prebuilt component reuse and needless reinvention. Promote proven reusable patterns into the library with typed contracts, tests and documentation. Review custom implementations against the same standards as shipped components.
+
+## Status presentation
+
+Do not use decorative colored icons, tinted icon tiles, outlined icon containers or redundant pictograms for ordinary states such as Running, Queued, Completed, Paused and Failed. Prefer plain sentence-case status text, optionally a small semantic dot or a genuinely functional activity indicator. Do not combine multiple redundant status ornaments. Color must communicate meaning, never be the sole state cue. Apply this rule to experiment rows, training panels, badges, tables and documentation specimens. Functional error or warning icons are acceptable when they materially improve comprehension, without decorative containers.
