@@ -35,3 +35,7 @@ Identify the user's task, primary action, information hierarchy, content density
 5. Run the Bubblgum review skill. Report observed defects and unverified checks; never claim visual or functional verification without evidence.
 
 A distinctive interface is not an excuse for inaccessible controls, and minimalism is not an excuse for removing useful information.
+
+## Custom composition and component selection
+
+Reuse the design language, not necessarily the component. Prefer existing components only when their semantics, interaction and visual composition genuinely fit. Do not force specialized interfaces into generic cards, controls or layouts. When no perfect match exists, compose or implement a custom component using Bubblgum Sans, Tokens, Shapes and Motion (including SoftBody, ElasticChain and Cascade where meaningful). Preserve accessibility, responsive behavior, semantic colors and interruption-safe physics. Avoid both excessive prebuilt component reuse and needless reinvention. Promote proven reusable patterns into the library with typed contracts, tests and documentation. Review custom implementations against the same standards as shipped components.
