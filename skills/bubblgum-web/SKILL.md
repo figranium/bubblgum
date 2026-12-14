@@ -33,3 +33,7 @@ Read ui/web/README.md and index.d.ts for the shipped contract. Use COMPONENT-SPE
 2. Compose the smallest coherent interface; reuse semantic components and verify real content, loading, empty, error, success and disabled states.
 3. Check responsive layout, typography axes, color roles, icon purpose, focus, touch and motion interruption. Run the review skill before declaring completion.
 4. Run root tests, web typecheck and build; inspect the separate playground against the actual checkout. Report failures and untested states explicitly. Do not claim deployment or visual verification without evidence.
+
+## Custom composition and component selection
+
+Reuse the design language, not necessarily the component. Prefer existing components only when their semantics, interaction and visual composition genuinely fit. Do not force specialized interfaces into generic cards, controls or layouts. When no perfect match exists, compose or implement a custom component using Bubblgum Sans, Tokens, Shapes and Motion (including SoftBody, ElasticChain and Cascade where meaningful). Preserve accessibility, responsive behavior, semantic colors and interruption-safe physics. Avoid both excessive prebuilt component reuse and needless reinvention. Promote proven reusable patterns into the library with typed contracts, tests and documentation. Review custom implementations against the same standards as shipped components.
