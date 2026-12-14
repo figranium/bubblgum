@@ -10,3 +10,21 @@ Start from the root README checks. Compare the changed component with ui/web/COM
 - Hover QuickActions, click closed, wait while hovered, leave and reenter. Open More, press Escape twice and check focus. Open a dialog inside another. Test a short pull and a dismissal flick on the sheet.
 - Check loader rotation and contour changes independently. Scroll away and hide the page. Confirm offscreen work stops and reduced motion uses a static label.
 - Inspect table headers, sort order, chart data alternatives, clipboard failure and log follow controls. Report the browser, observed failures and remaining manual checks. Keep package release separate.
+
+## Mandatory visual and anti-slop audit
+
+Review actual rendered screens, not just source. Compare against the Web skill and existing design language. Inspect default, hover, focus, pressed, selected, disabled, loading, empty, error and success states where relevant.
+
+- Typography: large display text uses pronounced ROND (typically 80–100); smaller text remains readable. Check actual variable-font loading, weights, line height, baseline alignment, numeric alignment and wrapping. Reject decorative all-caps, tracked eyebrows and indiscriminate bolding; preserve acronyms and identifiers.
+- Icons: verify stock Tabler usage, optical alignment and accessible names for icon-only controls. Reject decorative icons inside visible outlines, tinted tiles, circles or pills without functional meaning. Distinguish functional icon buttons from ornament.
+- Composition: reject gratuitous cards, nested panels, decorative borders, gradients, generic SaaS layouts, excessive badges, meaningless charts, fake metrics, sparkle motifs and filler copy. Prefer tonal grouping, clear hierarchy and purposeful whitespace. Every element must earn its space.
+- Geometry and color: check canonical shapes, circles and capsules; reject squircles and puzzle-like geometry. Verify semantic tints, dark theme, contrast and constrained palette customization. Check selected expansion does not shift or obscure unrelated content.
+- Layout: inspect dialog title/body/action alignment, consistent padding, icon/text baselines, wrapping, overflow, safe areas, scroll containers, long labels, zoom and narrow screens. Check nested dialogs, popovers, sheets and floating navigation for clipping and stacking.
+- Motion: verify tactile response, decaying neighbor propagation, staggered reveal and reverse exit. Test rapid input, repeated toggles, pointer exit, interrupted animations, nested dismissal and reduced motion. Confirm glyph morphs use real outlines and stable separators; check CPU usage and offscreen suspension.
+- Functionality: activate every changed control with pointer, touch and keyboard. Verify focus order/restoration, accessible names, state announcements, contrast, hit targets, real destinations, error recovery and truthful research data. Reject inert affordances and fabricated functionality.
+
+## Review evidence and release gate
+
+Record viewport, browser, theme, interaction, expected behavior, observed behavior and severity for each defect. Prioritize broken functionality, accessibility, clipping and performance over cosmetic preferences. Fix systemic causes in shared primitives when appropriate rather than patching every consumer. Recheck affected neighboring components.
+
+Run npm test, npm run typecheck -w ui/web and npm run build from the root. Verify the playground against the changed source, not a stale deployed package. Explicitly distinguish automated checks, observed visual checks and remaining manual checks. Do not declare a pass for checks not performed. Treat regressions in functionality, accessibility, layout or canonical motion as release blockers.
