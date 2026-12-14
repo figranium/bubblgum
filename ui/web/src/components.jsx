@@ -127,7 +127,6 @@ export function Counter({ value }) {
 export function StatusIndicator({ children, status = "neutral" }) {
   return (
     <span className="bg-status" data-status={status}>
-      <i />
       {children}
     </span>
   );
