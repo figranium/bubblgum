@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="banner.svg" alt="Bubblgum" width="100%">
+  <img src="banner.png" alt="Bubblgum" width="100%">
 </p>
 <p align="center">
   <a href="https://figranium.dev/design">Design</a> •
