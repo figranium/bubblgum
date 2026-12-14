@@ -1,21 +1,62 @@
-# Bubblgum
+<h1 align="center">Bubblgum</h1>
+<p align="center">
+  <a href="https://figranium.dev/design">Design</a> •
+  <a href="https://figranium.dev/design/playground">Playground</a> •
+  <a href="skills/">Agent skills</a> •
+  <a href="LICENSE">Apache 2.0</a>
+</p>
+<p align="center">Figranium's expressive design system for research, engineering and everyday interfaces.</p>
 
-Figranium’s design-system monorepo.
+---
 
-- [Bubblgum Sans](fonts/bubblgum-sans/): variable typeface, web and desktop font files, and build source.
-- [Bubblgum Tokens](tokens/): shared design values, themes, typography, motion and interaction specifications.
-- [Bubblgum Shapes](shapes/): six canonical organic silhouettes and visual specimen.
-- [Bubblgum Motion](motion/): tactile interaction physics, elastic chains and morphing.
+## Overview
 
-- [Bubblgum Web](ui/web/): React controls, navigation, overlays, feedback, charts and research interfaces.
+Bubblgum combines rounded variable typography, vibrant tonal colors, organic geometry and tactile motion. Reuse the design language, not necessarily the component. Build custom compositions when existing primitives do not fit.
 
-## Font license
+| Package | Purpose |
+| --- | --- |
+| [Sans](fonts/bubblgum-sans/) | Variable weight and roundness |
+| [Tokens](tokens/) | Semantic colors, typography and interaction values |
+| [Shapes](shapes/) | Six canonical silhouettes |
+| [Motion](motion/) | SoftBody physics, ElasticChain and morphing |
+| [Web](ui/web/) | React controls, overlays, charts and research interfaces |
+| [Skills](skills/) | Design and implementation guidance for agents |
 
-The root [SIL Open Font License](OFL.txt) applies only to Bubblgum Sans under [`fonts/bubblgum-sans/`](fonts/bubblgum-sans/), not to the other projects in this repository.
+## Typography
 
-## Development
+![Bubblgum Sans specimen](fonts/bubblgum-sans/documentation/specimen.svg)
 
-Install from the root with `npm ci`. Run `npm test`, `npm run typecheck -w ui/web` and `npm run build`. See [contributing](CONTRIBUTING.md), [Web implementation](skills/bubblgum-web/SKILL.md) and [interaction review](skills/bubblgum-review/SKILL.md), and [anti-slop design](skills/bubblgum-anti-slop/SKILL.md). The [playground](https://figranium.dev/design/playground/) is maintained separately from the component packages.
+Use weight 200–800 and roundness 0–100. Large display text favors full roundness; small technical text prioritizes legibility.
+
+## Geometry
+
+![Bubblgum Shapes specimen](shapes/documentation/specimen.svg)
+
+Use circles, capsules and canonical organic silhouettes. Avoid ornamental icon containers and generic card grids.
+
+## Motion and interfaces
+
+Explore the [interactive playground](https://figranium.dev/design/playground) for live components, elastic interactions, loading, navigation, data visualization and research interfaces. Motion responds to interaction and respects reduced-motion preferences.
+
+---
+
+## Quickstart
+
+```sh
+git clone https://github.com/figranium/bubblgum.git
+cd bubblgum
+npm ci
+npm run build
+npm run dev -w ui/web
+```
+
+```jsx
+import { Button } from '@bubblgum/ui-web';
+
+<Button variant="primary" onClick={runExperiment}>Run experiment</Button>
+```
+
+NPM distribution is being prepared; see [release instructions](NPM-RELEASE.md).
 
 ## Agent skills
 
@@ -38,3 +79,18 @@ Select skills according to the task; combine Web, Anti-slop and Review with rele
 - [design-qa](skills/bubblgum-design-qa/SKILL.md)
 - [design-handoff](skills/bubblgum-design-handoff/SKILL.md)
 - [ux-research](skills/bubblgum-ux-research/SKILL.md)
+
+
+## Development
+
+```sh
+npm test
+npm run typecheck -w ui/web
+npm run build
+```
+
+See [Contributing](CONTRIBUTING.md).
+
+## License
+
+Repository-owned code and documentation are licensed under [Apache 2.0](LICENSE). Bubblgum Sans remains under the [SIL Open Font License 1.1](fonts/bubblgum-sans/OFL.txt). Existing third-party license notices remain applicable.
