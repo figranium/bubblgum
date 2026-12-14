@@ -15,7 +15,7 @@
 
 Bubblgum combines rounded variable typography, vibrant tonal colors, organic geometry and tactile motion. Reuse the design language, not necessarily the component. Build custom compositions when existing primitives do not fit.
 
-| Package | Purpose |
+| Internal module | Purpose |
 | --- | --- |
 | [Sans](fonts/bubblgum-sans/) | Variable weight and roundness |
 | [Tokens](tokens/) | Semantic colors, typography and interaction values |
@@ -53,12 +53,13 @@ npm run dev -w ui/web
 ```
 
 ```jsx
-import { Button } from '@bubblgum/ui-web';
+import { Button } from 'bubblgum';
+import 'bubblgum/css';
 
 <Button variant="primary" onClick={runExperiment}>Run experiment</Button>
 ```
 
-NPM distribution is being prepared; see [release instructions](NPM-RELEASE.md).
+The planned public distribution is a single package: `npm install bubblgum` (available after publication). All components, fonts, tokens, shapes, motion and agent skills are included. Skills live in `node_modules/bubblgum/skills/` and do not enter the browser bundle. See [release instructions](NPM-RELEASE.md).
 
 ## Agent skills
 
