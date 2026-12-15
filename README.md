@@ -2,7 +2,7 @@
   <img src="banner.png" alt="Bubblgum" width="100%">
 </p>
 <p align="center">
-  <a href="https://www.npmjs.com/package/bubblgum"><img src="https://img.shields.io/npm/v/bubblgum?style=for-the-badge&logo=npm" alt="npm version"></a>
+  <a href="https://www.npmjs.com/package/bubblgum" target="_blank"><img src="https://img.shields.io/npm/v/bubblgum.svg?style=for-the-badge&label=NPM&logo=npm&logoColor=white" alt="npm version"></a>
 </p>
 <p align="center">
   <a href="https://figranium.dev/design">Design</a> •
