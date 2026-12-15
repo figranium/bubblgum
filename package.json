@@ -9,6 +9,7 @@
   ],
   "scripts": {
     "build": "npm run build --workspaces --if-present",
-    "test": "npm test --workspaces --if-present"
+    "test": "npm test --workspaces --if-present",
+    "release:prepare": "npm run build && npm test && npm run typecheck -w ui/web && node scripts/prepare-npm.mjs"
   }
 }
