@@ -1,12 +1,12 @@
 import qrcode from "qrcode-generator";
 
 const QUIET_ZONE = 4;
-const ROUNDNESS = 0.22;
+const ROUNDNESS = 0.42;
 const levels = new Set(["L", "M", "Q", "H"]);
 
 // Keep encoding local, including sensitive values such as authenticator setup URIs.
 // The encoder's default byte conversion accepts binary strings.
-export function encodeQR(value, level = "M") {
+export function encodeQR(value, level = "H") {
   if (typeof value !== "string" || value.length === 0 || !levels.has(level)) {
     return null;
   }

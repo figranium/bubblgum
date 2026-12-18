@@ -14,4 +14,4 @@ Consumers install `bubblgum` and import components from its root and styles from
 - Test installation in clean React 18 and 19 apps, including subpath imports, type resolution, numeric glyph assets and production bundling.
 - Publish the verified tarball only after all checks pass.
 
-Staging does not publish anything.
+Staging locally does not publish anything. The trusted-publishing workflow runs when the Web package manifest changes on main, on manual dispatch, or when a GitHub release is published. It checks the public npm version list and skips versions that already exist; only an unpublished version proceeds through the complete release preparation and publish steps.

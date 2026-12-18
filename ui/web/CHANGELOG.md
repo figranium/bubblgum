@@ -3,7 +3,7 @@
 ## 0.2.0 · Developer Preview
 
 - Fixed the packaged motion subpath’s Flubber import for ESM bundlers.
-- Added QRCode, a responsive and accessible local SVG encoder with rounded modules, Unicode support and fixed scanning contrast.
+- Added QRCode, a responsive and accessible local SVG encoder with Browsers-style rounded modules, brand tint, Unicode support and positive scanning contrast.
 
 - Added the full web inventory, typed inputs, navigation, layered interactions, data visualizations and research tools.
 - Added elastic numeric glyph exchange and visibility-aware motion, with static user and system overrides.

@@ -52,6 +52,6 @@ test("rounded geometry preserves joined edges and four-module quiet zone", () =>
   const { path, extent, offset } = qrGeometry([[true, true], [false, false]]);
   assert.equal(extent, 10);
   assert.equal(offset, 4);
-  assert.match(path, /^M0\.22 0H1Q1 0 1 0V1Q1 1 1 1/);
-  assert.match(path, /M1 0H1\.78/);
+  assert.match(path, /^M0\.42 0H1Q1 0 1 0V1Q1 1 1 1/);
+  assert.match(path, /M1 0H1\.58/);
 });

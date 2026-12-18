@@ -30,6 +30,7 @@ export const checks = (
     <QRCode value="https://figranium.dev" size={200} level="Q" label="Visit Figranium" />
     {/* @ts-expect-error invalid error correction level */}
     <QRCode value="example" level="Z" />
+    <QRCode value="https://figranium.dev" title="Scan setup QR code" />
     <ModelComparison
       models={[{ id: "a", name: "Test", values: { ms: 1 } }]}
       metrics={[{ key: "ms", label: "Time" }]}

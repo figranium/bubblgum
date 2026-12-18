@@ -401,9 +401,11 @@ export type QRCodeProps = {
   value: string;
   /** Preferred side length in CSS pixels; shrinks to fit its container. */
   size?: number;
-  /** Reed–Solomon error correction, default M. */
+  /** Reed–Solomon error correction, default H. */
   level?: "L" | "M" | "Q" | "H";
   /** Accessible image name (do not expose sensitive payloads here). */
   label?: string;
+  /** Accessible image title, equivalent to label (Browsers compatibility). */
+  title?: string;
 };
 export declare function QRCode(props: QRCodeProps): JSX.Element;

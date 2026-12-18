@@ -1,6 +1,7 @@
 {
   "name": "@bubblgum/ui-web",
   "version": "0.2.0",
+  "description": "Bubblgum React components, including locally generated QR codes.",
   "private": true,
   "type": "module",
   "license": "Apache-2.0",

@@ -201,6 +201,10 @@
   flex-shrink: 0;
   forced-color-adjust: none;
 }
+.bg-qr-modules {
+  fill: color-mix(in srgb, var(--bubblgum-role-brand) 32%, #160c15);
+  shape-rendering: geometricPrecision;
+}
 .bg-qr-error {
   color: var(--bubblgum-role-text);
   font: inherit;
