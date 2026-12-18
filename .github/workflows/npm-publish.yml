@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - ui/web/package.json
+      - .github/workflows/npm-publish.yml
   release:
     types: [published]
 permissions:
@@ -22,7 +23,6 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
-          registry-url: https://registry.npmjs.org
           package-manager-cache: false
       - name: Check whether version is unpublished
         id: version
@@ -44,4 +44,7 @@ jobs:
           test "${RELEASE_TAG#v}" = "$version"
       - name: Publish verified tarball
         if: steps.version.outputs.publish == 'true'
-        run: npm publish .npm-release/bubblgum-*.tgz --access public
+        # No registry-url in setup-node: do not generate a dummy token-based .npmrc.
+        run: |
+          unset NODE_AUTH_TOKEN
+          npm publish .npm-release/bubblgum-*.tgz --access public --registry=https://registry.npmjs.org
