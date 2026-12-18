@@ -210,3 +210,5 @@ export * from "./layers.jsx";
 export * from "./data.jsx";
 export * from "./charts.jsx";
 export * from "./research.jsx";
+
+export { QRCode } from "./qr.jsx";

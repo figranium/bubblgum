@@ -23,10 +23,13 @@ Existing components must be retained and refined, not replaced with CSS-only app
 - Overlays: Dialog, AlertDialog, Popover, QuickActions, NestedActions, DropdownMenu, ContextMenu, Tooltip, BottomSheet, Drawer.
 - Feedback: Toast, Snackbar, Banner, InlineAlert, Badge, Counter, StatusIndicator.
 - Loading: Spinner, ProgressBar, CircularProgress, Skeleton, LoadingButton, EmptyState.
-- Content: Accordion, Disclosure, Avatar, AvatarGroup, List, Timeline, Divider, ContentSurface.
+- Content: Accordion, Disclosure, Avatar, AvatarGroup, List, Timeline, Divider, ContentSurface, QRCode.
 - Data: DataTable, TreeView, FilterBar, Metric, ComparisonTable, KeyValueList.
 - Charts: Bar, Line, Area, Scatter, Donut, Histogram, Heatmap, Sparkline.
 - Research: BenchmarkTable, ModelComparison, ExperimentStatus, TrainingProgress, ResourceMeter, LogViewer, CodeBlock, Citation.
+
+## QR code
+QR codes display accurate, locally encoded values with softly rounded connected modules. Preserve the four-module quiet zone, square aspect ratio, high positive contrast in every theme, and sufficient module size for scanning. Keep the image static while being scanned, offer a descriptive accessible label and retain a separate readable alternative when appropriate. Never send encoded values to a remote image service.
 
 ## Acceptance
 Each component needs implementation, typed exports, documented anatomy/props/states, specimen, keyboard and screen reader behavior, responsive and touch checks, reduced-motion and forced-colors checks, visual regression and build validation. Use semantic HTML, real data semantics, no fictional production benchmark values. Dense tables remain restrained; motion must not obscure values. Maintain independent versioning, changelog, contribution guidance and AI design skills. Keep fonts under OFL; do not apply font license to unrelated packages. Native kits and Figma library follow web foundations. No publication until packaging and QA are established.

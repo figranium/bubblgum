@@ -395,3 +395,15 @@ export declare function Citation(props: {
   year?: number;
   authors?: string;
 }): JSX.Element;
+
+export type QRCodeProps = {
+  /** Text or URI to encode locally. */
+  value: string;
+  /** Preferred side length in CSS pixels; shrinks to fit its container. */
+  size?: number;
+  /** Reed–Solomon error correction, default M. */
+  level?: "L" | "M" | "Q" | "H";
+  /** Accessible image name (do not expose sensitive payloads here). */
+  label?: string;
+};
+export declare function QRCode(props: QRCodeProps): JSX.Element;

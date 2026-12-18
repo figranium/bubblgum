@@ -1,4 +1,6 @@
-import flubber from 'flubber';
+// Flubber exposes named exports to bundlers and a UMD default to Node.
+import * as flubberModule from 'flubber';
+const flubber = Reflect.get(flubberModule, 'default') ?? flubberModule;
 import { shapes, organicPath } from '@bubblgum/shapes';
 import { presets, shapeWeights, createShuffleBag, clamp } from './core.js';
 export function createMorph(from,to,{maxSegmentLength=2}={}){return flubber.interpolate(from,to,{maxSegmentLength})}

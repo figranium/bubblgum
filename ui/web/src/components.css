@@ -192,3 +192,16 @@
 .bg-digit-slot > span { display: inline-block; transform-origin: 50% 65%; }
 @media (prefers-reduced-motion: reduce) { .bg-progress-track > div { transition: none; } }
 [data-motion="reduce"] .bg-progress-track > div { transition: none; }
+
+/* QR codes need the same positive contrast and quiet zone in every theme. */
+.bg-qr-code {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  flex-shrink: 0;
+  forced-color-adjust: none;
+}
+.bg-qr-error {
+  color: var(--bubblgum-role-text);
+  font: inherit;
+}

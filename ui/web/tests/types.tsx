@@ -6,6 +6,7 @@ import {
   QuickActions,
   ModelComparison,
   SiteHeader,
+  QRCode,
 } from "@bubblgum/ui-web";
 import { IconPlus } from "@tabler/icons-react";
 const options = [{ label: "One", value: "one", icon: IconPlus }];
@@ -26,6 +27,9 @@ export const checks = (
       rows={[{ loss: 0.1 }]}
     />
     <Histogram samples={[1, 2, 3]} />
+    <QRCode value="https://figranium.dev" size={200} level="Q" label="Visit Figranium" />
+    {/* @ts-expect-error invalid error correction level */}
+    <QRCode value="example" level="Z" />
     <ModelComparison
       models={[{ id: "a", name: "Test", values: { ms: 1 } }]}
       metrics={[{ key: "ms", label: "Time" }]}
